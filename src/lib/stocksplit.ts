@@ -1,0 +1,143 @@
+// StockSplit — tokenized-stocks arbitrage radar.
+// Types, spread math, and the clearly-labelled DEMO dataset used until a
+// CoinGecko API key is configured (see src/lib/coingecko.ts).
+// Demo prices are invented sample numbers for UI testing only — they are
+// NEVER presented as live prices; the UI always badges them "Demo data".
+
+export type AssetType = "Stock" | "ETF" | "Commodity" | "Pre-IPO";
+
+export type IssuerQuote = {
+  issuer: string;
+  token: string;
+  network: string;
+  price: number;
+  volume24h: number;
+  marketCap: number;
+  /** Total value of this issuer's tokenized version of the asset. */
+  totalTokenized: number;
+};
+
+export type RwaAsset = {
+  id: string;
+  symbol: string;
+  name: string;
+  type: AssetType;
+  quotes: IssuerQuote[];
+  /** Spread history in %, oldest → newest (14 points). */
+  gapHistory: number[];
+};
+
+export type DataSource = "live" | "demo";
+
+export type StockSplitData = {
+  source: DataSource;
+  /** Human-readable note about the source, shown in the UI. */
+  sourceNote: string;
+  fetchedAt: string;
+  assets: RwaAsset[];
+};
+
+export function cheapest(q: IssuerQuote[]): IssuerQuote {
+  return q.reduce((a, b) => (b.price < a.price ? b : a));
+}
+
+export function dearest(q: IssuerQuote[]): IssuerQuote {
+  return q.reduce((a, b) => (b.price > a.price ? b : a));
+}
+
+/** Spread between the cheapest and most expensive issuer, in %. */
+export function spreadPct(quotes: IssuerQuote[]): number {
+  if (quotes.length < 2) return 0;
+  const lo = cheapest(quotes).price;
+  const hi = dearest(quotes).price;
+  return ((hi - lo) / lo) * 100;
+}
+
+export function totalVolume24h(a: RwaAsset): number {
+  return a.quotes.reduce((s, q) => s + q.volume24h, 0);
+}
+
+export function totalTokenized(a: RwaAsset): number {
+  return a.quotes.reduce((s, q) => s + q.totalTokenized, 0);
+}
+
+// Deterministic pseudo-random walk, so demo charts are stable between loads.
+function seededWalk(seed: number, points: number, base: number, amp: number): number[] {
+  let x = seed;
+  const out: number[] = [];
+  let v = base;
+  for (let i = 0; i < points; i++) {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    const r = x / 2147483648 - 0.5;
+    v = Math.max(0.2, Math.min(4.5, v + r * amp));
+    out.push(Math.round(v * 100) / 100);
+  }
+  return out;
+}
+
+function asset(
+  id: string,
+  symbol: string,
+  name: string,
+  type: AssetType,
+  seed: number,
+  gapBase: number,
+  quotes: IssuerQuote[],
+): RwaAsset {
+  return { id, symbol, name, type, quotes, gapHistory: seededWalk(seed, 14, gapBase, 0.7) };
+}
+
+/**
+ * DEMO DATA — sample prices only. Every price below is invented for
+ * testing the table, spread math, alerts and charts end to end.
+ * Replace with live data by setting COINGECKO_API_KEY (see .env.example).
+ */
+export const DEMO_DATA: StockSplitData = {
+  source: "demo",
+  sourceNote:
+    "Demo data — sample prices for testing. Add a CoinGecko API key (free Demo key works for the core RWA endpoints) to switch to live prices.",
+  fetchedAt: new Date().toISOString(),
+  assets: [
+    asset("apple-inc", "AAPL", "Apple Inc.", "Stock", 11, 1.4, [
+      { issuer: "Backed", token: "xAAPL", network: "Solana", price: 268.42, volume24h: 1840000, marketCap: 41200000, totalTokenized: 18200000 },
+      { issuer: "Dinari", token: "dAAPL", network: "Solana", price: 267.1, volume24h: 960000, marketCap: 23800000, totalTokenized: 9400000 },
+      { issuer: "Ondo", token: "AAPLon", network: "Solana", price: 269.85, volume24h: 2210000, marketCap: 51700000, totalTokenized: 22600000 },
+    ]),
+    asset("nvidia-corp", "NVDA", "NVIDIA Corp.", "Stock", 23, 1.9, [
+      { issuer: "Backed", token: "xNVDA", network: "Solana", price: 192.3, volume24h: 3120000, marketCap: 68400000, totalTokenized: 30100000 },
+      { issuer: "Dinari", token: "dNVDA", network: "Solana", price: 190.85, volume24h: 1480000, marketCap: 33900000, totalTokenized: 14200000 },
+      { issuer: "xStocks", token: "NVDAx", network: "Solana", price: 193.6, volume24h: 2740000, marketCap: 59800000, totalTokenized: 26400000 },
+    ]),
+    asset("tesla-inc", "TSLA", "Tesla Inc.", "Stock", 37, 2.6, [
+      { issuer: "Backed", token: "xTSLA", network: "Solana", price: 418.2, volume24h: 2980000, marketCap: 61200000, totalTokenized: 27800000 },
+      { issuer: "Dinari", token: "dTSLA", network: "Solana", price: 411.9, volume24h: 1210000, marketCap: 27400000, totalTokenized: 11900000 },
+      { issuer: "xStocks", token: "TSLAx", network: "Solana", price: 420.05, volume24h: 2650000, marketCap: 55300000, totalTokenized: 24100000 },
+    ]),
+    asset("microsoft-corp", "MSFT", "Microsoft Corp.", "Stock", 41, 1.1, [
+      { issuer: "Backed", token: "xMSFT", network: "Solana", price: 508.4, volume24h: 1640000, marketCap: 38900000, totalTokenized: 17100000 },
+      { issuer: "Dinari", token: "dMSFT", network: "Solana", price: 505.15, volume24h: 820000, marketCap: 19600000, totalTokenized: 8300000 },
+      { issuer: "Ondo", token: "MSFTon", network: "Solana", price: 510.2, volume24h: 1980000, marketCap: 44200000, totalTokenized: 19800000 },
+    ]),
+    asset("spy-etf", "SPY", "SPDR S&P 500 ETF", "ETF", 53, 0.8, [
+      { issuer: "Backed", token: "xSPY", network: "Solana", price: 684.1, volume24h: 980000, marketCap: 21400000, totalTokenized: 9600000 },
+      { issuer: "Dinari", token: "dSPY", network: "Solana", price: 681.55, volume24h: 540000, marketCap: 12800000, totalTokenized: 5400000 },
+    ]),
+    asset("gold-spot", "XAU", "Gold (spot)", "Commodity", 67, 1.2, [
+      { issuer: "Backed", token: "xGOLD", network: "Solana", price: 248.3, volume24h: 2210000, marketCap: 47600000, totalTokenized: 21300000 },
+      { issuer: "Ondo", token: "XAUMon", network: "Solana", price: 246.9, volume24h: 1340000, marketCap: 28900000, totalTokenized: 12700000 },
+      { issuer: "Matrixdock", token: "XAUm", network: "Solana", price: 249.75, volume24h: 1870000, marketCap: 39400000, totalTokenized: 17600000 },
+    ]),
+  ],
+};
+
+export function fmtUsd(n: number): string {
+  return n >= 1
+    ? `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : `$${n.toFixed(4)}`;
+}
+
+export function fmtCompactUsd(n: number): string {
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `$${(n / 1_000).toFixed(1)}K`;
+  return fmtUsd(n);
+}
