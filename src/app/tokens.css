@@ -1,0 +1,165 @@
+/* StockSplit — "Mercury" (2026-12-02).
+ * Maxwell picked Mercury — alpine banking at blue hour — from the three
+ * real product systems saved from styles.refero.design, after rejecting
+ * five invented looks (Kyoto dusk, chart-recorder, Private Ledger oxblood,
+ * Kelp Ledger, Riso Ledger). This is a SYSTEM application, not a re-dye:
+ * Mercury's measured values, applied to StockSplit — not a Mercury clone.
+ * Source: ~/workspace/skills/design-resources/refero-styles/mercury.md
+ * (Refero style 3172cd4d-118a-4a16-a259-6b634d32322e, "Alpine banking
+ * at blue hour"). Full values in that file; the discipline here:
+ * Ground #171721 onyx; cards one step lighter #1e1e2a, 12px radius,
+ * 32px padding; separation by value lift alone — no shadows, no borders.
+ * Ivory #ededf3 on onyx, monochromatic throughout. Accent: one vivid
+ * cobalt #5266eb — the only chromatic punctuation. Accent budget per
+ * view, all functional, nothing decorative: (1) the primary action,
+ * (2) the widest-gap figure, (3) the firing-alert field / watched state.
+ * Type: the Apple system stack — San Francisco, the font Apple
+ * uses on its products, sites and text. On Apple hardware (including
+ * Maxwell's iPhone, the device he judges the site on) -apple-system
+ * resolves to real SF Pro: Display for headlines, Text for body.
+ * Apple formatting: display 600 (Semibold — Apple's headline
+ * weight), tight tracking -0.02em at display size, generous
+ * whitespace, minimal copy. Inter is the non-Apple fallback only
+ * (metric-close, loaded from Google Fonts for devices without SF);
+ * SF Mono / ui-monospace for measured values. SF Pro is never
+ * downloaded or self-hosted — Apple's licence does not allow
+ * redistributing the font; the system stack is the legitimate route.
+ * On this VM's Linux Chromium the stack falls through to Inter,
+ * which is expected: the VM renders the fallback, Apple hardware
+ * renders SF. Display 65px · 600 · 1.05, letter-spacing -0.02em.
+ * Type scale Major Second (1.125). Controls pill 32px;
+ * sharp 4px corners for structural elements only. Rhythm 72px.
+ * Motion (Premium archetype, motion-design-skill): signature easing
+ * cubic-bezier(0.16,1,0.3,1), durations 220/420/600ms, 0% overshoot —
+ * see src/components/motion.tsx (Lenis + GSAP ScrollTrigger).
+ * Spacing is one 4px-base scale; the section rhythm is 72px on phones,
+ * 112px on desktop, used by every section without exception.
+ * Adaptations, documented not hidden: body stays 16px (Mercury's 20px
+ * base is for marketing pages; a data-dense radar at 20px body would
+ * drown the phone screen). Card padding is 24px on phones / 32px on
+ * desktop (Mercury's 32px; 32px on a 390px screen wastes a sixth of
+ * the width). Cheapest/dearest are stated in words and value lift, not
+ * hue — ok is ivory, bad is muted + struck through. */
+@theme {
+  /* NOTE (2026-12-02): this was `@theme static` until the maybeflorent
+   * fold-in. Static inlines literal values into utilities, which makes
+   * subtree theming impossible — a light band cannot override a token
+   * the utilities baked in. Dynamic @theme emits var() references, so
+   * a subtree (`.ss-light`, below) can re-theme every utility inside
+   * it. That is what the Numeris dark→light scroll flip rides on, and
+   * what a future light/dark toggle would ride on too. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.266rem;
+  --text-2xl: 1.424rem;
+  --text-3xl: 1.602rem;
+  --text-display-s: clamp(2rem, 3.5vw + 0.75rem, 3rem);
+  --text-display: clamp(2.25rem, 5vw + 1rem, 4.0625rem); /* 65px cap: Mercury display size; 36px floor on phones keeps the 3-sentence H1 on 3 lines at 390px */
+  --text-section: clamp(1.875rem, 2.5vw + 1rem, 2.5rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.5rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.25rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --color-error: oklch(62% 0.19 27);
+  --color-success: #ededf3;
+  --color-paper: #171721;
+  --color-paper-2: #1e1e2a;
+  --color-paper-3: #262633;
+  --color-ink: #ededf3;
+  --color-ink-2: #c9c9d6;
+  --color-muted: #8a8a9a;
+  --color-rule: #262633;
+  --color-rule-2: #34343f;
+  --color-accent: #5266eb;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: color-mix(in oklab, #5266eb 14%, #1e1e2a);
+  --color-focus: #5266eb;
+  --color-ok: #ededf3;
+  --color-ok-soft: #1e1e2a;
+  --color-bad: #8a8a9a;
+  --color-bad-soft: #1e1e2a;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "SF Mono", SFMono-Regular, Menlo, "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 12px;
+  --radius-pill: 32px;
+  --shadow-card: none;
+  --tracking-display: -0.02em;
+}
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  /* Section rhythm — the one vertical cadence. 72px on phones, 112px on
+   * desktop. Every section uses .ss-section; no one-off py values. */
+  --section-gap: 72px;
+  --section-gap-l: 112px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --rule-hair: 1px;
+  --display-weight: 600;
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; --gap-columns: 16px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --gap-columns: 16px; } }
+
+/* Mercury display voice, Apple formatting (2026-12-02): SF Pro
+ * Display Semibold (600) at display size, tight tracking (-0.02em)
+ * — Apple's headline voice. Sentence case, no uppercase shouting,
+ * no italics. Scoped to the StockSplit scope so the starter dashboard
+ * keeps its own headings. */
+.ss-dark h1, .ss-dark h2, .ss-dark h3 { text-transform: none; }
+.ss-dark h3 { font-weight: 600; }
+
+/* The light band (Numeris dark→light flip, maybeflorent 2026-12-02):
+ * Strandly's light palette as a subtree theme — the argument sections
+ * ("Why you overpay", "How the radar works") flip to light while the
+ * hero and the radar stay Mercury onyx. The flip is a scroll beat, not
+ * a second system: same tokens, same cobalt accent, same weights; only
+ * the ground/ink/rule values change. Because tokens.css uses dynamic
+ * @theme (see the note above), every utility inside .ss-light re-reads
+ * these values. Cards lift to white on the #F0F1F4 ground; hairlines
+ * are the strand grey #C9CCD3 family. Cobalt #5266eb is unchanged —
+ * it reads on light as well as on onyx. This is also the light system
+ * a future light/dark toggle would use (Openbrief); the toggle itself
+ * is not built yet — the band proves the values first. */
+.ss-light {
+  color-scheme: light;
+  --color-paper: #f0f1f4;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #e3e5e9;
+  --color-ink: #14171a;
+  --color-ink-2: #3d434c;
+  --color-muted: #5c6370;
+  --color-rule: #d5d8dd;
+  --color-rule-2: #c2c6cd;
+  --color-accent: #5266eb;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: color-mix(in oklab, #5266eb 12%, #ffffff);
+  --color-ok: #14171a;
+  --color-ok-soft: #ffffff;
+  --color-bad: #5c6370;
+  --color-bad-soft: #ffffff;
+}

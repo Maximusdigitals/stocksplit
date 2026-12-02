@@ -1,20 +1,23 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Font stacks — real families, never self-referential, never serif.
-   * The old --font-sans: var(--font-sans) was a circular reference:
-   * invalid CSS, so font-sans collapsed to the browser default serif.
-   * --font-display / --font-sans / --font-mono map to the Google Fonts
-   * <link> in layout.tsx (Space Grotesk / Inter / IBM Plex Mono). */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Font stacks — these live in tokens.css (one file per colourway,
+   * switched by colourways/switch.sh). They are referenced here, never
+   * literal: Tailwind v4 emits @theme blocks in source order and this
+   * block comes after the tokens.css import, so literal values here
+   * would silently override the active variant (this is how the old
+   * Bodoni Moda leaked through every re-dye). Body, UI and every number
+   * are sans or mono — never serif. Fallbacks keep the same roles. */
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-outlier);
   --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -34,9 +37,14 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
+  /* NOTE: --color-accent and --color-muted are intentionally NOT defined
+   * here. They are the tokens.css tokens: accent is the one signal,
+   * muted is the secondary text. The shadcn
+   * names would point them at --accent/--muted (dark surfaces) and the
+   * whole page would go muddy. shadcn components in this project do not
+   * use bg-muted/bg-accent utilities except Button outline/ghost hover
+   * states, which call sites override. */
   --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
@@ -54,87 +62,460 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Mercury (2026-12-02): the whole site is dark now, so the shadcn
+ * base tokens ARE the Mercury values in both :root and .dark — onyx
+ * ground, ivory ink, cobalt primary (the single primary action), lift
+ * surfaces, no shadows. --radius is 12px: Mercury cards are 12px;
+ * structural elements use rounded-[4px] explicitly. Buttons use
+ * rounded-pill (32px) at their call sites. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #171721;
+  --foreground: #ededf3;
+  --card: #1e1e2a;
+  --card-foreground: #ededf3;
+  --popover: #1e1e2a;
+  --popover-foreground: #ededf3;
+  --primary: #5266eb;
+  --primary-foreground: #ffffff;
+  --secondary: #1e1e2a;
+  --secondary-foreground: #ededf3;
+  --muted: #1e1e2a;
+  --muted-foreground: #8a8a9a;
+  --accent: #1e1e2a;
+  --accent-foreground: #ededf3;
+  --destructive: oklch(0.62 0.19 27);
+  --border: #262633;
+  --input: #262633;
+  --ring: #5266eb;
+  --chart-1: #ededf3;
+  --chart-2: #8a8a9a;
+  --chart-3: #5266eb;
+  --chart-4: #c9c9d6;
+  --chart-5: #34343f;
+  --radius: 12px;
+  --sidebar: #1e1e2a;
+  --sidebar-foreground: #ededf3;
+  --sidebar-primary: #5266eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #262633;
+  --sidebar-accent-foreground: #ededf3;
+  --sidebar-border: #262633;
+  --sidebar-ring: #5266eb;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #171721;
+  --foreground: #ededf3;
+  --card: #1e1e2a;
+  --card-foreground: #ededf3;
+  --popover: #1e1e2a;
+  --popover-foreground: #ededf3;
+  --primary: #5266eb;
+  --primary-foreground: #ffffff;
+  --secondary: #1e1e2a;
+  --secondary-foreground: #ededf3;
+  --muted: #1e1e2a;
+  --muted-foreground: #8a8a9a;
+  --accent: #1e1e2a;
+  --accent-foreground: #ededf3;
+  --destructive: oklch(0.62 0.19 27);
+  --border: #262633;
+  --input: #262633;
+  --ring: #5266eb;
+  --chart-1: #ededf3;
+  --chart-2: #8a8a9a;
+  --chart-3: #5266eb;
+  --chart-4: #c9c9d6;
+  --chart-5: #34343f;
+  --sidebar: #1e1e2a;
+  --sidebar-foreground: #ededf3;
+  --sidebar-primary: #5266eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #262633;
+  --sidebar-accent-foreground: #ededf3;
+  --sidebar-border: #262633;
+  --sidebar-ring: #5266eb;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
+  /* base.css owns the body rule (paper ground, ink, body face) — the
+   * shadcn bg-background default painted the body white behind the
+   * min-h-screen wrapper, visible on overscroll. Do not re-add it. */
   html {
     @apply font-sans;
   }
-  /* Prices/spreads set in mono must line up digit-for-digit. */
-  .font-mono {
-    font-variant-numeric: tabular-nums;
+  /* Prices/spreads set in mono must line up digit-for-digit, and the
+   * measured face carries a slashed zero. */
+  .font-mono,
+  .font-outlier {
+    font-variant-numeric: tabular-nums slashed-zero;
   }
+  /* Display figures in mono: tighten the face at display size so a
+   * spread reads as one engraved number, not spaced-out typewriter
+   * digits (the Atkinson render read "1 . 9 8 %"). SF Mono (primary
+   * since Mercury 2, 2026-12-02) is more compact than IBM Plex Mono,
+   * so -0.10em closes the gap without the digits touching; the old
+   * -0.16em was tuned for IBM Plex Mono's wide side bearings and
+   * would crowd SF Mono. */
+  .font-outlier {
+    letter-spacing: -0.02em;
+  }
+  /* Display-size mono figures: close the mono side bearings further
+   * so a big "1.98%" reads as one number. -0.10em (Mercury 2): right
+   * for SF Mono's bearings; the previous -0.16em was an IBM Plex Mono
+   * artifact and would crowd SF Mono. */
+  .tracking-mono-tight {
+    letter-spacing: -0.10em;
+  }
+}
+
+/* Motion — Mercury + Premium archetype (motion-design-skill).
+ * Signature easing cubic-bezier(0.16,1,0.3,1); durations 220/420/600ms;
+ * 0% overshoot. Three moments maximum on the whole site, all driven
+ * from src/components/motion.tsx (Lenis + GSAP ScrollTrigger):
+ * (1) the hero lines split, enter, then travel and vanish on scroll;
+ * (2) the gap trace draws as you scroll to it; (3) the tape loops.
+ * Everything else (section reveals, count-ups, card staggers) is
+ * entrance choreography on the same easing — never a second system.
+ * Reduced motion: every one of these collapses to its final state
+ * (see the media query at the foot of this file); content is fully
+ * readable with motion off, because GSAP only ever sets initial
+ * hidden states from JS — the HTML ships in its final state. */
+@keyframes ss-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ss-trace-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ss-draw 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+/* Scroll-driven trace: same geometry, no CSS animation — GSAP scrubs
+ * stroke-dashoffset 1 → 0 as the chart scrolls into view (see motion.tsx).
+ * If GSAP never runs (reduced motion, import failure), the provider
+ * sets offset 0 from JS, and the reduced-motion query below does the
+ * same in pure CSS. A chart that mounts fresh (the Trace moment tab)
+ * uses .ss-trace-line instead, so it draws on mount. */
+.ss-trace-scroll {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+/* Hero split lines: each sentence sits in a mask so it can rise out
+ * of the mask on load, then travel up and vanish on scroll. GSAP owns
+ * the transforms; without JS the lines render in place. The mask's
+ * bottom padding (0.2em) is descender room: at the display
+ * line-height of 1.04 the glyphs' ink extends ~6px below the line box
+ * at 36px, and the mask's overflow:hidden would cut it without the
+ * padding; the negative margin keeps the line spacing unchanged. */
+.hero-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+.hero-line {
+  display: block;
+  will-change: transform, opacity;
+}
+/* The tape, honest speed (scrolltide prompt 04): one full loop in 40s,
+ * linear. The track holds the item list twice so the -50% loop is
+ * seamless. Pauses on hover and when the tab is hidden (motion.tsx
+ * toggles .ss-tape-paused on visibilitychange). */
+.ss-tape-track {
+  display: flex;
+  width: max-content;
+  animation: ss-ticker 40s linear infinite;
+  will-change: transform;
+}
+@keyframes ss-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ss-tape:hover .ss-tape-track,
+.ss-tape-paused .ss-tape-track {
+  animation-play-state: paused;
+}
+/* Watch star: one press response, 120ms, no overshoot. The scale is
+ * 0.96 — the review-animations standard's press range is 0.95–0.98;
+ * 0.88 (as shipped) reads as a squish, not a press. */
+.ss-star {
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ss-star:active {
+  transform: scale(0.96);
+}
+/* Tetherline thread + mazewright path (ercankeskinx): one dotted line
+ * down the page's left edge, filling as you scroll — the journey
+ * through the radar, drawn as you go. Track: 2px dotted, muted;
+ * fill: 2px dotted, ivory, revealed by a clip-path driven by
+ * motion.tsx (or a plain scroll listener under reduced motion).
+ * clip-path, not height: height is a layout property (a review-
+ * animations finding), and clip-path leaves the dots undistorted —
+ * a scaleY would squash them as the fill grows. Fixed in the 16px
+ * phone gutter (left 6px), behind the sticky masthead (z 10 < 20),
+ * out of the way of every touch target. aria-hidden: decoration. */
+.ss-thread {
+  position: fixed;
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  z-index: 10;
+  border-left: 2px dotted color-mix(in oklab, var(--color-muted) 35%, transparent);
+  pointer-events: none;
+}
+.ss-thread-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 2px;
+  border-left: 2px dotted var(--color-ink);
+  opacity: 0.65;
+  clip-path: inset(0 0 100% 0);
+}
+@media (min-width: 40rem) {
+  .ss-thread {
+    left: 12px;
+  }
+}
+/* Skyline tilt + spotlight (Mercury 2, 2026-12-02): the skyline is
+ * the tilt surface — position relative so the spotlight anchors to
+ * it, preserve-3d so the GSAP rotationX/Y reads as depth. The
+ * spotlight is a soft cobalt halo that follows the pointer via
+ * --spot-x/--spot-y (motion.tsx wireTilt); it sits above the bars but
+ * never intercepts input (pointer-events none). Under reduced motion
+ * the tilt is never wired, so the halo simply rests at its default
+ * position — a calm static glow, not animation. */
+.ss-skyline {
+  position: relative;
+  transform-style: preserve-3d;
+}
+[data-skyline-spot] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 30%),
+    rgb(82 102 235 / 0.16),
+    transparent 70%
+  );
+}
+/* Strandly strands (ercankeskinx): hairline diagonal flow behind the
+ * hero — the price flow as texture, not data (the numbers live on the
+ * skyline bars). Mercury 2 (2026-12-02): the drift is now 32s at
+ * ±22px — the old 60s / ±14px was barely perceptible, and Maxwell
+ * could not see the motion. The SVG's lines overshoot its edges by
+ * 10% so the drift never exposes a gap. */
+.ss-strands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: ss-strand-drift 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* Halftone grain (DESIGN_LIBRARY.md, 2026-12-02): the library's
+ * riso/dither textures are scenic photographs — they do not fit
+ * Mercury (no photography, no off-system colour). The Mercury-
+ * compatible texture is a GENERATED dot grain, not a photo: ivory
+ * dots at ~4% opacity on the onyx ground, hero only. It stops the
+ * ground reading as a flat digital void — the print grain the Kyoto
+ * dusk "digits" texture was reaching for — without adding a colour,
+ * a photo, or a second accent. Static (not motion), so it stays under
+ * prefers-reduced-motion. If it reads as dirt in the screenshot, it
+ * comes out; the gate is the hero render, not the idea. */
+.ss-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgb(237 237 243 / 0.045) 1px, transparent 1.5px);
+  background-size: 4px 4px;
+}
+@keyframes ss-strand-drift {
+  from {
+    transform: translateX(-22px);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}
+/* Skyline cell wave (Mercury 2, 2026-12-02): continuous ambient
+ * motion in the hero — the cells' brightness travels across the
+ * columns in a slow wave (3s, staggered per column), so the field
+ * never sits still even when the user is not scrolling. It animates
+ * filter, not opacity: the scroll scrub owns cell opacity (motion.tsx
+ * sets it inline), and a filter animation cannot fight it. The wave
+ * delay is set per column inline (style animationDelay in skyline.tsx).
+ * Reduced motion disables it (see the media query below). */
+@keyframes ss-cell-wave {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.5);
+  }
+}
+.ss-cell-wave {
+  animation: ss-cell-wave 3s ease-in-out infinite;
+}
+/* Summit flag pulse (Mercury 2): the pennant gently waves (scale
+ * 1 → 1.12, 2.2s) — a living summit, not a static triangle. Only the
+ * pennant path animates (transform), never the flag group's opacity,
+ * which motion.tsx owns. transform-box: fill-box so the origin is
+ * the pennant itself. */
+@keyframes ss-flag-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+.ss-summit-flag path {
+  animation: ss-flag-pulse 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+/* Hover lift (Mercury 2, emil-design-eng): asset cards and moment
+ * panels lift 2px on hover — a pressable thing should feel
+ * pressable. Only on devices with a hover pointer (phones get the
+ * :active press instead). GSAP's entrance tweens clear their
+ * transforms on completion (clearProps in motion.tsx), so this CSS
+ * transform is not overridden by a stale inline transform. */
+.ss-lift {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .ss-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+.ss-lift:active {
+  transform: scale(0.99);
+}
+/* Anvilry race bars (ercankeskinx): issuer comparison as a race. Each
+ * issuer row carries a bar whose length is its price against the most
+ * expensive — the shortest bar wins. Bars race from 0 to their width
+ * on mount (the detail opening is the starting gun). Cheapest row's
+ * bar is cobalt; the rest are ivory. Decorative: the price text
+ * carries the information, the bar carries the race. The race is a
+ * scaleX (transform-origin left), not a width animation — width is a
+ * layout property (review-animations #7); the layout width is set
+ * statically to var(--w) and only the transform animates. */
+.ss-race-bar {
+  width: var(--w, 0%);
+  transform-origin: left;
+  animation: ss-race 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ss-race {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Brineguard gauge (ercankeskinx): the spread gauge in the hero record
+ * panel — where the widest gap sits on a 0–3% scale. The fill grows
+ * from 0 on load; the number above it is the signal, the gauge is the
+ * measurement. Same scaleX treatment as the race bars. */
+.ss-gauge {
+  width: var(--w, 0%);
+  transform-origin: left;
+  animation: ss-gauge 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ss-gauge {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Summit Orbit route markers + flag (ercankeskinx): small triangles at
+ * Day 1 / Day 7 and a flag at the summit (the widest gap) on every gap
+ * chart. On scroll-driven charts motion.tsx sets their opacity from
+ * the draw progress (they appear as the route reaches them); on
+ * mount-drawn charts (.ss-trace-line) they fade in on a delay matched
+ * to the draw. The 300ms opacity transition is the pop. */
+.ss-route-marker,
+.ss-summit-flag {
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ss-route-marker-mount,
+.ss-summit-flag-mount {
+  animation: ss-marker-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ss-marker-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-trace-scroll {
+    stroke-dashoffset: 0;
+  }
+  .ss-tape-track {
+    animation: none;
+  }
+  /* Reduced motion: every draw finishes instantly — the mount-drawn
+   * trace, the route markers and the flag, the race bars and the
+   * gauge all render in their final state, and the strands hold
+   * still. (The trace-line animation was missing from this block
+   * before the ercankeskinx pass: a mount-drawn chart would still
+   * have animated for reduced-motion users.) */
+  .ss-trace-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .ss-route-marker,
+  .ss-summit-flag,
+  .ss-route-marker-mount,
+  .ss-summit-flag-mount {
+    animation: none;
+    opacity: 1;
+  }
+  .ss-race-bar,
+  .ss-gauge {
+    animation: none;
+  }
+  .ss-strands {
+    animation: none;
+  }
+  /* Mercury 2 ambient motion: the cell wave and the flag pulse are
+   * continuous motion — they stop under reduced motion, like the
+   * strands. (The pointer tilt and drag scrub are user-initiated, not
+   * autoplay, so they are not disabled here; motion.tsx never wires
+   * the tilt under reduced motion at all.) */
+  .ss-cell-wave,
+  .ss-summit-flag path {
+    animation: none;
+  }
+  /* Sonner toasts (kevindatas): appear without the slide-in. */
+  [data-sonner-toast] {
+    animation: none !important;
+  }
+}
+@keyframes ss-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ss-enter {
+  animation: ss-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

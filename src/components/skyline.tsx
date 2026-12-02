@@ -1,0 +1,85 @@
+// Skyline — the bar-chart hero (Numeris, via maybeflorent), rebuilt
+// as an Ilia "alloy" pixel field (2026-12-02, DESIGN_LIBRARY.md).
+// One column per asset, height ∝ spread, tallest column = the widest
+// gap. The hero IS the chart: the data is the decoration — no stock
+// photo, no blob, no gradient wash. The change from the solid bars:
+// each column is built from CELLS (a stack of segments, 1 cell per
+// ~10% of the max spread), and the cells light up bottom-up as the
+// hero enters — the pixel-field's motion (Ilia poster 1: a data field
+// whose cells flip on, with a readout). A solid bar is trivial to code;
+// a field that fills cell by cell is a mechanism, and it is the answer
+// to "a three year old can code it" for the hero's chart. The tallest
+// column's cells are cobalt, the one signal in the strip, and its
+// value label is cobalt too; the other columns are ink at 25%.
+// The bar element keeps data-skyline-bar + its % height (the check
+// reads the height off it); the CELLS carry the colour
+// (data-skyline-cell), so the check reads the tallest off the first
+// cell. Cells render at full opacity in the HTML; GSAP only hides
+// them from JS (motion.tsx wires [data-skyline-cell]), so with motion
+// off they are fully visible.
+export function Skyline({
+  bars,
+}: {
+  bars: { symbol: string; spread: number }[];
+}) {
+  if (bars.length === 0) return null;
+  const max = Math.max(...bars.map((b) => b.spread));
+  return (
+    <div
+      className="ss-skyline"
+      data-skyline
+      data-skyline-tilt
+      aria-label="Spreads by asset, as cells"
+    >
+      {/* Spotlight (Mercury 2, 2026-12-02): the cobalt halo that
+          follows the pointer (motion.tsx wireTilt, --spot-x/--spot-y).
+          pointer-events none; a soft static glow when no pointer is
+          present. */}
+      <div data-skyline-spot aria-hidden="true" />
+      <div className="flex items-end gap-2">
+        {bars.map((b, colIdx) => {
+          const isTallest = b.spread === max;
+          const pct = Math.max(12, (b.spread / max) * 100);
+          // One cell per ~10% of the max spread: the tallest column
+          // has 10 cells, the smallest 1. Cells are equal height
+          // (flex-1) and fill the bar exactly; the 2px gaps between
+          // them are the ground showing through — the field's grid.
+          const cells = Math.max(1, Math.round(pct / 10));
+          return (
+            <div key={b.symbol} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+              <span className={`font-outlier text-[10px] font-medium leading-none ${isTallest ? "text-accent" : "text-muted"}`}>
+                {`${b.spread.toFixed(2)}%`}
+              </span>
+              <div className="flex h-20 w-full items-end sm:h-24">
+                <div
+                  data-skyline-bar
+                  className="flex w-full flex-col justify-end gap-[2px]"
+                  style={{ height: `${pct.toFixed(0)}%` }}
+                >
+                  {Array.from({ length: cells }, (_, i) => (
+                    <div
+                      key={i}
+                      data-skyline-cell
+                      // Mercury 2 ambient wave: the brightness travels
+                      // across the columns (3s cycle, staggered per
+                      // column) so the field never sits still. It
+                      // animates filter, never opacity — the scroll
+                      // scrub owns cell opacity (motion.tsx) and the
+                      // two must not fight. Reduced motion disables
+                      // the wave (globals.css).
+                      className={`ss-cell-wave w-full flex-1 ${isTallest ? "bg-accent" : "bg-ink/25"} ${
+                        i === 0 ? "rounded-t-[6px]" : i === cells - 1 ? "rounded-t-[2px]" : "rounded-[2px]"
+                      }`}
+                      style={{ animationDelay: `${(colIdx * 0.22).toFixed(2)}s` }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <span className="font-outlier text-[10px] font-medium leading-none text-ink-2">{b.symbol}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

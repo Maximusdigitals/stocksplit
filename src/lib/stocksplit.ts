@@ -137,7 +137,112 @@ export function fmtUsd(n: number): string {
 }
 
 export function fmtCompactUsd(n: number): string {
+  // Break-ui: the old version stopped at M, so a $1.23T volume rendered
+  // as "$1230000.0M". B and T tiers keep huge values compact.
+  if (n >= 1_000_000_000_000) return `$${(n / 1_000_000_000_000).toFixed(2)}T`;
+  if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(2)}B`;
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `$${(n / 1_000).toFixed(1)}K`;
   return fmtUsd(n);
 }
+
+/**
+ * WORST-CASE DATA (break-ui, dev-only) — one realistic worst case per
+ * field, spread across the rows (the catalog's "one dataset, many
+ * failures"). Loaded only via ?data=worst on the app (a dev-only
+ * toggle, never linked from the UI). Values are plausible, not random:
+ * a 142% spread (a real delisting gap), a 1-issuer asset, a 0-issuer
+ * asset, a very long name, a very long issuer name, a $1.23M price,
+ * a 12-issuer asset. The app must render all of these without
+ * overflowing, crashing, or showing a wrong number.
+ */
+export const WORST_CASE_DATA: StockSplitData = {
+  source: "demo",
+  sourceNote: "Worst-case test data — break-ui fixture. Sample prices for testing only.",
+  fetchedAt: new Date().toISOString(),
+  assets: [
+    // 1. The 142% spread — a delisting gap. The gauge caps at 100%
+    // (0–3% scale), the skyline bar is the tallest, the save is huge,
+    // and the summit flag flies at the right edge (the max is the
+    // last point — the flag's x-clamp gets exercised).
+    {
+      id: "tesla-inc", symbol: "TSLA", name: "Tesla Inc.", type: "Stock",
+      quotes: [
+        { issuer: "Backed", token: "xTSLA", network: "Solana", price: 411.9, volume24h: 1210000, marketCap: 27400000, totalTokenized: 11900000 },
+        { issuer: "Dinari", token: "dTSLA", network: "Solana", price: 418.2, volume24h: 2980000, marketCap: 61200000, totalTokenized: 27800000 },
+        { issuer: "xStocks", token: "TSLAx", network: "Solana", price: 999.0, volume24h: 2650000, marketCap: 55300000, totalTokenized: 24100000 },
+      ],
+      gapHistory: [2.1, 2.4, 2.2, 2.8, 3.1, 2.9, 3.4, 3.0, 2.7, 3.2, 2.9, 3.1, 3.3, 142.6],
+    },
+    // 2. The very long name + very long issuer name.
+    {
+      id: "berkshire-hathaway-b", symbol: "BRK.B", name: "Berkshire Hathaway Inc. Class B Common Stock", type: "Stock",
+      quotes: [
+        { issuer: "Northwind Industries Holdings Tokenized Securities LLC", token: "xBRKB", network: "Solana", price: 482.1, volume24h: 640000, marketCap: 12100000, totalTokenized: 5800000 },
+        { issuer: "Backed", token: "xBRKB", network: "Solana", price: 481.4, volume24h: 410000, marketCap: 8400000, totalTokenized: 3900000 },
+      ],
+      gapHistory: [1.1, 1.3, 1.2, 1.5, 1.4, 1.6, 1.3, 1.5, 1.7, 1.4, 1.6, 1.5, 1.3, 1.4],
+    },
+    // 3. The 1-issuer asset — spread 0%, flat history, "1 issuer".
+    {
+      id: "nvidia-corp", symbol: "NVDA", name: "NVIDIA Corp.", type: "Stock",
+      quotes: [
+        { issuer: "Backed", token: "xNVDA", network: "Solana", price: 192.3, volume24h: 3120000, marketCap: 68400000, totalTokenized: 30100000 },
+      ],
+      gapHistory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    },
+    // 4. The 0-issuer asset — no quotes at all. The card and detail
+    // must show "No issuers yet", not crash (cheapest/dearest reduce
+    // on an empty array throws).
+    {
+      id: "microsoft-corp", symbol: "MSFT", name: "Microsoft Corp.", type: "Stock",
+      quotes: [],
+      gapHistory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    },
+    // 5. The huge price + huge volume — the compact formatter's B/T
+    // tiers ($1.23M price, $1.23T volume).
+    {
+      id: "spy-etf", symbol: "SPY", name: "SPDR S&P 500 ETF", type: "ETF",
+      quotes: [
+        { issuer: "Backed", token: "xSPY", network: "Solana", price: 1234567.89, volume24h: 1230000000000, marketCap: 21400000, totalTokenized: 9600000 },
+        { issuer: "Dinari", token: "dSPY", network: "Solana", price: 1234560.12, volume24h: 540000, marketCap: 12800000, totalTokenized: 5400000 },
+      ],
+      gapHistory: [0.8, 0.9, 0.8, 1.0, 0.9, 0.8, 1.1, 0.9, 0.8, 1.0, 0.9, 0.8, 0.9, 0.8],
+    },
+    // 6. The 12-issuer asset — a long issuer list in the detail.
+    {
+      id: "gold-spot", symbol: "XAU", name: "Gold (spot)", type: "Commodity",
+      quotes: [
+        { issuer: "Backed", token: "xGOLD", network: "Solana", price: 248.3, volume24h: 2210000, marketCap: 47600000, totalTokenized: 21300000 },
+        { issuer: "Ondo", token: "XAUMon", network: "Solana", price: 246.9, volume24h: 1340000, marketCap: 28900000, totalTokenized: 12700000 },
+        { issuer: "Matrixdock", token: "XAUm", network: "Solana", price: 249.75, volume24h: 1870000, marketCap: 39400000, totalTokenized: 17600000 },
+        { issuer: "Dinari", token: "dGOLD", network: "Solana", price: 247.6, volume24h: 980000, marketCap: 21400000, totalTokenized: 9600000 },
+        { issuer: "xStocks", token: "GOLDx", network: "Solana", price: 248.9, volume24h: 1120000, marketCap: 24800000, totalTokenized: 10900000 },
+        { issuer: "Securitize", token: "sGOLD", network: "Solana", price: 247.2, volume24h: 640000, marketCap: 14200000, totalTokenized: 6100000 },
+        { issuer: "RealT", token: "rGOLD", network: "Solana", price: 249.1, volume24h: 720000, marketCap: 15800000, totalTokenized: 6900000 },
+        { issuer: "Tokeny", token: "tGOLD", network: "Solana", price: 248.0, volume24h: 510000, marketCap: 11400000, totalTokenized: 4800000 },
+        { issuer: "Polymesh", token: "pGOLD", network: "Solana", price: 247.8, volume24h: 460000, marketCap: 10200000, totalTokenized: 4300000 },
+        { issuer: "Centrifuge", token: "cGOLD", network: "Solana", price: 248.6, volume24h: 590000, marketCap: 13100000, totalTokenized: 5600000 },
+        { issuer: "Maple", token: "mGOLD", network: "Solana", price: 247.4, volume24h: 380000, marketCap: 8600000, totalTokenized: 3600000 },
+        { issuer: "Figure", token: "fGOLD", network: "Solana", price: 249.4, volume24h: 670000, marketCap: 14900000, totalTokenized: 6400000 },
+      ],
+      gapHistory: [1.2, 1.3, 1.1, 1.4, 1.2, 1.3, 1.5, 1.2, 1.4, 1.3, 1.2, 1.4, 1.3, 1.2],
+    },
+  ],
+};
+
+/** Empty test data — the zero-asset state. */
+export const EMPTY_DATA: StockSplitData = {
+  source: "demo",
+  sourceNote: "Empty test data — break-ui fixture. No assets.",
+  fetchedAt: new Date().toISOString(),
+  assets: [],
+};
+
+/** Single-asset test data — the one-card, "1 stock" state. */
+export const ONE_DATA: StockSplitData = {
+  source: "demo",
+  sourceNote: "Single-asset test data — break-ui fixture.",
+  fetchedAt: new Date().toISOString(),
+  assets: [DEMO_DATA.assets[2]],
+};
