@@ -1,0 +1,173 @@
+/* StockSplit design system — textured gradients from @heydamir on X, 1 Dec 2026
+ * Post: https://x.com/heydamir/status/2127852614994075657
+ * ("20 textured gradients for your next project")
+ *
+ * The post is 20 spec cards (images), not code: each card gives a name, a
+ * texture effect, 5 hex stops (0/25/50/75/100%) and one texture parameter.
+ * The ramps below were transcribed from those cards. No licence was supplied.
+ *
+ * StockSplit's look (chosen 2 Dec 2026):
+ *   Hero / identity — Kyoto dusk (#4): deep navy dusk sky to a burnt-orange
+ *     horizon, with the card's "digits" texture overlaid at 16px cells.
+ *   Secondary accent — Low tide (#11): deep teal, used sparingly (app
+ *     header band, live/positive accents) with its "wave lines" texture
+ *     at 14px pitch.
+ * Textures are inline SVG data-URIs, not image files, so the static export
+ * needs nothing extra.
+ */
+
+:root {
+  /* 1. Indigo hour — hatching, period 11px */
+  --gradient-indigo-hour: linear-gradient(to bottom, #23264f 0%, #4b3d6e 25%, #826897 50%, #d8a29e 75%, #f4c99e 100%);
+  /* 2. Cedar smoke — flow lines, spacing 12px */
+  --gradient-cedar-smoke: linear-gradient(to bottom, #1e1a17 0%, #3a312a 25%, #6b5b50 50%, #a89a87 75%, #cfc6ba 100%);
+  /* 3. Moon haze — film grain, amount 5% lightness */
+  --gradient-moon-haze: linear-gradient(to bottom, #3a4b4e 0%, #a19d98 25%, #e2d8c7 50%, #747b83 75%, #232b36 100%);
+  /* 4. Kyoto dusk — digits, cell 16px */
+  --gradient-kyoto-dusk: linear-gradient(to bottom, #0a1633 0%, #1e3d6e 25%, #8294a8 50%, #e8ae7e 75%, #e66c27 100%);
+  /* 5. Harbor dawn — ring halftone, cell 13px */
+  --gradient-harbor-dawn: linear-gradient(to bottom, #0f1a30 0%, #263953 25%, #62687c 50%, #b28687 75%, #d9a89e 100%);
+  /* 6. Moss light — engraving, layers 3 at 9px */
+  --gradient-moss-light: linear-gradient(to bottom, #dfe3d3 0%, #a6b79c 25%, #5d765d 50%, #223325 75%, #0b0d0a 100%);
+  /* 7. Yuzu grove — triangle dots, cell 18px */
+  --gradient-yuzu-grove: linear-gradient(to bottom, #f3efd2 0%, #e0d6a1 25%, #cfc779 50%, #99a454 75%, #5b6e3b 100%);
+  /* 8. Aurora field — LED matrix, pitch 13px */
+  --gradient-aurora-field: linear-gradient(to bottom, #8aaedb 0%, #9bc79f 25%, #4b7f4b 50%, #0f271a 75%, #050b07 100%);
+  /* 9. Sage horizon — hex dots, pitch 13px */
+  --gradient-sage-horizon: linear-gradient(to bottom, #0e1a31 0%, #2b4b72 25%, #7c9fc4 50%, #9dbb87 75%, #6f9b5b 100%);
+  /* 10. Kelp forest — fluted glass, rib 14px */
+  --gradient-kelp-forest: linear-gradient(to bottom, #0b1d0f 0%, #1d332f 25%, #5e6b4d 50%, #a9a36e 75%, #e3d7a4 100%);
+  /* 11. Low tide — wave lines, pitch 14px */
+  --gradient-low-tide: linear-gradient(to bottom, #c8d5c7 0%, #8bb1ac 25%, #3b7b7e 50%, #173c4a 75%, #0a1a24 100%);
+  /* 12. Fuji morning — contour bands, band 5.5% lightness */
+  --gradient-fuji-morning: linear-gradient(to bottom, #f4eae2 0%, #ecc6b8 25%, #c8b7be 50%, #7b99a7 75%, #3b5b79 100%);
+  /* 13. Snow country — ascii, ramp .:-=+*#%@ */
+  --gradient-snow-country: linear-gradient(to bottom, #d6dadf 0%, #c7cdd4 25%, #9ba2ac 50%, #5b666b 75%, #252a32 100%);
+  /* 14. Lantern dusk — braille, dot pitch 7px */
+  --gradient-lantern-dusk: linear-gradient(to bottom, #2b344f 0%, #65637a 25%, #c1ac9a 50%, #bda6a3 75%, #8e939e 100%);
+  /* 15. Tottori dunes — mezzotint, grain 4px */
+  --gradient-tottori-dunes: linear-gradient(to bottom, #1a2b4a 0%, #476285 25%, #b2b4af 50%, #cca371 75%, #a9733f 100%);
+  /* 16. Autumn ridge — diamond dots, cell 13px */
+  --gradient-autumn-ridge: linear-gradient(to bottom, #24160f 0%, #5d2e1c 25%, #a45b31 50%, #d38b5c 75%, #eac98c 100%);
+  /* 17. Persimmon haze — Bayer dither, matrix 8x8 at 5px */
+  --gradient-persimmon-haze: linear-gradient(to bottom, #c4ccd3 0%, #d3b6b8 25%, #e8a68f 50%, #e26b5b 75%, #d45b36 100%);
+  /* 18. Plum ember — pixel dither, cell 10px */
+  --gradient-plum-ember: linear-gradient(to bottom, #2a0e16 0%, #8f3b28 25%, #b96b6c 50%, #8c9bc4 75%, #d8d3dc 100%);
+  /* 19. Shrine gate — CRT scanlines, triad 10px */
+  --gradient-shrine-gate: linear-gradient(to bottom, #1b121e 0%, #2d1b27 25%, #7c2d32 50%, #c57b71 75%, #e2d3ce 100%);
+  /* 20. Red horizon — halftone, screen 14px at 45deg */
+  --gradient-red-horizon: linear-gradient(to bottom, #0c080c 0%, #7a2621 25%, #d75b5e 50%, #ee9bb0 75%, #c2c6cd 100%);
+
+  /* StockSplit tokens pulled from the two ramps in use */
+  --ss-ink: #0a1633;
+  --ss-abyss: #081120;
+  --ss-navy: #1e3d6e;
+  --ss-mist: #8294a8;
+  --ss-sand: #e8ae7e;
+  --ss-ember: #e66c27;
+  --ss-ember-deep: #c85a1d;
+  --ss-paper: #f2ede3;
+  --ss-tide-deep: #0a1a24;
+  --ss-tide: #173c4a;
+  --ss-teal: #3b7b7e;
+  --ss-seafoam: #8bb1ac;
+  --ss-pale: #c8d5c7;
+
+  /* Texture overlays (inline SVG — no image files).
+   * Digits: Kyoto dusk's effect — a 64px tile = 4x4 cells of 16px, each
+   * cell one monospace digit at ~5% white. Subtle by design.
+   * Waves: Low tide's effect — a 56x14px tile, one sine crest per tile,
+   * so the wave lines repeat every 14px vertically. */
+  --ss-digits: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg font-family='monospace' font-size='11' fill='%23ffffff' fill-opacity='0.055'%3E%3Ctext x='2' y='12'%3E7%3C/text%3E%3Ctext x='18' y='12'%3E0%3C/text%3E%3Ctext x='34' y='12'%3E4%3C/text%3E%3Ctext x='50' y='12'%3E9%3C/text%3E%3Ctext x='2' y='28'%3E1%3C/text%3E%3Ctext x='18' y='28'%3E8%3C/text%3E%3Ctext x='34' y='28'%3E3%3C/text%3E%3Ctext x='50' y='28'%3E5%3C/text%3E%3Ctext x='2' y='44'%3E2%3C/text%3E%3Ctext x='18' y='44'%3E6%3C/text%3E%3Ctext x='34' y='44'%3E0%3C/text%3E%3Ctext x='50' y='44'%3E7%3C/text%3E%3Ctext x='2' y='60'%3E9%3C/text%3E%3Ctext x='18' y='60'%3E3%3C/text%3E%3Ctext x='34' y='60'%3E1%3C/text%3E%3Ctext x='50' y='60'%3E4%3C/text%3E%3C/g%3E%3C/svg%3E");
+  --ss-waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='14'%3E%3Cpath d='M0 7 Q7 1 14 7 T28 7 T42 7 T56 7' fill='none' stroke='%23ffffff' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* Dark terminal scope — overrides the shadcn theme tokens inside
+ * StockSplit's own pages only (landing + app). The starter dashboard
+ * keeps the default light theme. Apply as class="dark ss-dark". */
+.ss-dark {
+  --background: var(--ss-abyss);
+  --foreground: var(--ss-paper);
+  --card: #0e1c33;
+  --card-foreground: var(--ss-paper);
+  --popover: #0e1c33;
+  --popover-foreground: var(--ss-paper);
+  --primary: var(--ss-ember);
+  --primary-foreground: #ffffff;
+  --secondary: #14263f;
+  --secondary-foreground: var(--ss-paper);
+  --muted: #12233f;
+  --muted-foreground: #9fb0c3;
+  --accent: #14263f;
+  --accent-foreground: var(--ss-paper);
+  --border: rgba(255, 255, 255, 0.09);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: var(--ss-ember);
+  --chart-1: var(--ss-ember);
+  --chart-2: var(--ss-seafoam);
+  --chart-3: var(--ss-sand);
+  --chart-4: var(--ss-teal);
+  --chart-5: var(--ss-mist);
+}
+
+/* Kyoto dusk hero: the exact 5-stop ramp, a dark scrim so white type
+ * stays readable over the pale mid-stops and the orange horizon, and
+ * the digits texture on top. */
+.ss-hero {
+  background-image:
+    var(--ss-digits),
+    linear-gradient(
+      180deg,
+      rgba(10, 22, 51, 0.05) 0%,
+      rgba(10, 22, 51, 0.18) 42%,
+      rgba(10, 22, 51, 0.55) 68%,
+      rgba(10, 22, 51, 0.82) 100%
+    ),
+    var(--gradient-kyoto-dusk);
+  background-size: auto, auto, auto;
+}
+
+/* Low tide band: the teal ramp with wave lines and a scrim, for the
+ * app header. White type sits on it. */
+.ss-tide {
+  background-image:
+    var(--ss-waves),
+    linear-gradient(
+      180deg,
+      rgba(10, 26, 36, 0.28) 0%,
+      rgba(10, 26, 36, 0.55) 100%
+    ),
+    var(--gradient-low-tide);
+  background-size: 56px 14px, auto, auto;
+}
+
+/* Dark app shell: deep navy + the faintest digits texture. */
+.ss-app-bg {
+  background-color: var(--ss-abyss);
+  background-image:
+    var(--ss-digits),
+    linear-gradient(180deg, #0a1633 0%, #081120 55%, #081120 100%);
+}
+
+/* Gradient text: ember -> sand (the Kyoto dusk horizon). */
+.ss-grad-text {
+  background: linear-gradient(92deg, #e66c27 0%, #e8ae7e 55%, #f4c99e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Frosted dark panel used for feature / stat cards on the gradient. */
+.ss-panel {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 1rem;
+}
+
+/* Small mono eyebrow / ticker label. */
+.ss-eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
