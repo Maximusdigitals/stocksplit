@@ -1,4 +1,4 @@
-:HL["/stocksplit/_next/static/chunks/2-gtpvktaf2-g.css","style"]
+:HL["/stocksplit/_next/static/chunks/3i-wsle0bfja-.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"HZ7Mcw8dq662wwqsPfWX-","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"jvrEQxbCCz8KUgzvUBT3D","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
