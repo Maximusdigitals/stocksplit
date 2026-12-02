@@ -1,12 +1,12 @@
 {
   "source": "live",
-  "fetchedAt": "2026-12-02T16:10:34.296Z",
+  "fetchedAt": "2026-12-02T23:32:37.064Z",
   "issuers": [
     {
       "id": "anchored-ecosystem",
       "name": "Anchored Capital Ltd (BVI)",
-      "marketCap": 1100448.3815016607,
-      "volume24h": 1.0387777195055954,
+      "marketCap": 1043770.7089953829,
+      "volume24h": 0,
       "tokenCount": 114,
       "tokens": [
         {
@@ -74,8 +74,8 @@
     {
       "id": "backpack-securities-ecosystem",
       "name": "Backpack Securities",
-      "marketCap": 43993053.72602252,
-      "volume24h": 34338151.68868166,
+      "marketCap": 43308013.62503185,
+      "volume24h": 29389969.449972935,
       "tokenCount": 78,
       "tokens": [
         {
@@ -143,8 +143,8 @@
     {
       "id": "bstocks-ecosystem",
       "name": "BTech Holdings Limited",
-      "marketCap": 1250507949.2255208,
-      "volume24h": 559047013.806213,
+      "marketCap": 1248786518.417434,
+      "volume24h": 498029541.6338419,
       "tokenCount": 119,
       "tokens": [
         {
@@ -212,8 +212,8 @@
     {
       "id": "coinbase-ecosystem",
       "name": "Coinbase",
-      "marketCap": 38986302.46857025,
-      "volume24h": 115285590.94004501,
+      "marketCap": 38943242.994430475,
+      "volume24h": 115302098.40414035,
       "tokenCount": 247,
       "tokens": [
         {
@@ -281,8 +281,8 @@
     {
       "id": "comtech-ecosystem",
       "name": "ComTech",
-      "marketCap": 2821243.369593909,
-      "volume24h": 779699.8829605365,
+      "marketCap": 2818841.567569519,
+      "volume24h": 783175.1959528589,
       "tokenCount": 1,
       "tokens": [
         {
@@ -295,8 +295,8 @@
     {
       "id": "dinari-ecosystem",
       "name": "Dinari",
-      "marketCap": 15205723.357916573,
-      "volume24h": 350267.1959467198,
+      "marketCap": 15158960.505077539,
+      "volume24h": 176270.49099104435,
       "tokenCount": 269,
       "tokens": [
         {
@@ -364,8 +364,8 @@
     {
       "id": "eqx-ecosystem",
       "name": "EQX SPC Ltd.",
-      "marketCap": 51192861.51769152,
-      "volume24h": 90522.4019176236,
+      "marketCap": 51043996.34055537,
+      "volume24h": 82168.52552299677,
       "tokenCount": 12,
       "tokens": [
         {
@@ -448,7 +448,7 @@
       "id": "gate-ecosystem",
       "name": "Gate",
       "marketCap": 0,
-      "volume24h": 4036.5694310775,
+      "volume24h": 7355.0163972343225,
       "tokenCount": 1,
       "tokens": [
         {
@@ -461,8 +461,8 @@
     {
       "id": "goldfish-ecosystem",
       "name": "Goldfish",
-      "marketCap": 74553177.2297415,
-      "volume24h": 79498.88565875952,
+      "marketCap": 74864060.6058055,
+      "volume24h": 85747.42338589736,
       "tokenCount": 1,
       "tokens": [
         {
@@ -489,8 +489,8 @@
     {
       "id": "kinesis-ecosystem",
       "name": "Kinesis Money",
-      "marketCap": 481248410.60606396,
-      "volume24h": 626496.6465240478,
+      "marketCap": 481433309.9999621,
+      "volume24h": 482113.03168997023,
       "tokenCount": 2,
       "tokens": [
         {
@@ -508,8 +508,8 @@
     {
       "id": "matrixdock-ecosystem",
       "name": "Matrixdock",
-      "marketCap": 66636276.81296224,
-      "volume24h": 583488.283298058,
+      "marketCap": 66741549.5332773,
+      "volume24h": 577744.1029606044,
       "tokenCount": 2,
       "tokens": [
         {
@@ -527,8 +527,8 @@
     {
       "id": "midas-labs-ecosystem",
       "name": "Midas Labs",
-      "marketCap": 4570403.39288637,
-      "volume24h": 7037.273494305939,
+      "marketCap": 4577496.908886978,
+      "volume24h": 6847.081629686181,
       "tokenCount": 1,
       "tokens": [
         {
@@ -541,8 +541,8 @@
     {
       "id": "mks-pamp-ecosystem",
       "name": "MKS PAMP",
-      "marketCap": 10303242.443686593,
-      "volume24h": 14310.04866745954,
+      "marketCap": 10323596.127049066,
+      "volume24h": 8934.375043449456,
       "tokenCount": 1,
       "tokens": [
         {
@@ -555,8 +555,8 @@
     {
       "id": "ondo-tokenized-assets",
       "name": "Ondo Finance",
-      "marketCap": 896338705.5604955,
-      "volume24h": 131197109.45801307,
+      "marketCap": 870646943.5588044,
+      "volume24h": 131916947.78387424,
       "tokenCount": 482,
       "tokens": [
         {
@@ -638,8 +638,8 @@
     {
       "id": "paxos-ecosystem",
       "name": "Paxos Global",
-      "marketCap": 1631778814.485085,
-      "volume24h": 102692287.3768561,
+      "marketCap": 1632264625.480884,
+      "volume24h": 85609501.18495569,
       "tokenCount": 1,
       "tokens": [
         {
@@ -666,8 +666,8 @@
     {
       "id": "prestocks-ecosystem",
       "name": "PreStocks",
-      "marketCap": 9648782.212927159,
-      "volume24h": 302022.8059168617,
+      "marketCap": 9703180.733121635,
+      "volume24h": 377647.3367828731,
       "tokenCount": 8,
       "tokens": [
         {
@@ -715,8 +715,8 @@
     {
       "id": "reality-ecosystem",
       "name": "Reality",
-      "marketCap": 207287801.55724242,
-      "volume24h": 146152789.98008767,
+      "marketCap": 206319880.16898143,
+      "volume24h": 141073840.38827065,
       "tokenCount": 1254,
       "tokens": [
         {
@@ -784,8 +784,8 @@
     {
       "id": "republic-tokenized-pre-ipo-assets",
       "name": "Republic",
-      "marketCap": 34666952.24949783,
-      "volume24h": 143878.4788671871,
+      "marketCap": 34737674.77589162,
+      "volume24h": 145028.06003015,
       "tokenCount": 2,
       "tokens": [
         {
@@ -803,8 +803,8 @@
     {
       "id": "robinhood-chain-stocks-ecosystem",
       "name": "Robinhood Assets (Jersey) Limited",
-      "marketCap": 154690768.79512283,
-      "volume24h": 99916649.25309558,
+      "marketCap": 154303836.6170601,
+      "volume24h": 107440178.93116245,
       "tokenCount": 205,
       "tokens": [
         {
@@ -872,7 +872,7 @@
     {
       "id": "securitize-ecosystem",
       "name": "Securitize",
-      "marketCap": 43165015.84896244,
+      "marketCap": 44387443.20593612,
       "volume24h": 0,
       "tokenCount": 9,
       "tokens": [
@@ -926,8 +926,8 @@
     {
       "id": "st0x-ecosystem",
       "name": "ST0x",
-      "marketCap": 749125.5402145805,
-      "volume24h": 197745.88373129818,
+      "marketCap": 753921.6076673508,
+      "volume24h": 185043.924845269,
       "tokenCount": 21,
       "tokens": [
         {
@@ -995,8 +995,8 @@
     {
       "id": "stove-ecosystem",
       "name": "Stove Finance",
-      "marketCap": 116899.59029075826,
-      "volume24h": 8824.91825453947,
+      "marketCap": 153869.10436508345,
+      "volume24h": 11637.898915780945,
       "tokenCount": 172,
       "tokens": [
         {
@@ -1121,8 +1121,8 @@
     {
       "id": "tether-ecosystem",
       "name": "Tether",
-      "marketCap": 3053914253.3051524,
-      "volume24h": 150811396.5140444,
+      "marketCap": 3055753584.661232,
+      "volume24h": 141339303.29509676,
       "tokenCount": 2,
       "tokens": [
         {
@@ -1140,8 +1140,8 @@
     {
       "id": "token-teknoloji-a-s-ecosystem",
       "name": "Token Teknoloji",
-      "marketCap": 224.05374252057257,
-      "volume24h": 14700.987709271323,
+      "marketCap": 223.1638358678415,
+      "volume24h": 13569.376922095485,
       "tokenCount": 4,
       "tokens": [
         {
@@ -1169,8 +1169,8 @@
     {
       "id": "unitas-ecosystem",
       "name": "Unitas",
-      "marketCap": 1982386.5000062382,
-      "volume24h": 20.869251434337674,
+      "marketCap": 1979331.7440162862,
+      "volume24h": 6.169906575924738,
       "tokenCount": 1,
       "tokens": [
         {
@@ -1183,8 +1183,8 @@
     {
       "id": "vnx-commodities-ag-ecosystem",
       "name": "VNX",
-      "marketCap": 5091593.385348916,
-      "volume24h": 21212.6286545909,
+      "marketCap": 5107521.071427503,
+      "volume24h": 23963.00623487519,
       "tokenCount": 1,
       "tokens": [
         {
@@ -1197,8 +1197,8 @@
     {
       "id": "xstocks-ecosystem",
       "name": "xStocks",
-      "marketCap": 1097192814.7121952,
-      "volume24h": 101304366.65679082,
+      "marketCap": 1090453747.0650578,
+      "volume24h": 125708939.50955161,
       "tokenCount": 908,
       "tokens": [
         {

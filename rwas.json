@@ -1,7 +1,7 @@
 {
   "source": "live",
   "sourceNote": "Live prices from the CoinGecko API (RWA endpoints). Prices are the aggregated onchain tokenized market, not the underlying spot price. Data by CoinGecko API. Issuer spreads need the Analyst plan (per-issuer prices are Basic+) — the table shows the live aggregated price per asset, spreads read 0% until then. 14-day charts need a Basic plan or above (the free Long Tail Analyst plan covers this) — showing the table spread instead.",
-  "fetchedAt": "2026-12-02T16:10:34.318Z",
+  "fetchedAt": "2026-12-02T23:32:37.085Z",
   "assets": [
     {
       "id": "gold",
@@ -13,14 +13,14 @@
           "issuer": "Aggregated (all issuers)",
           "token": "xau",
           "network": "Solana",
-          "price": 3640.34,
-          "volume24h": 231683450,
-          "marketCap": 5168417865,
-          "totalTokenized": 5168417865
+          "price": 3641.93,
+          "volume24h": 228232446,
+          "marketCap": 5171263801,
+          "totalTokenized": 5171263801
         }
       ],
       "gapHistory": [],
-      "change24h": 1.28422,
+      "change24h": 1.27526,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -33,14 +33,14 @@
           "issuer": "Aggregated (all issuers)",
           "token": "nvda",
           "network": "Solana",
-          "price": 151.25,
-          "volume24h": 130751605,
-          "marketCap": 428991763,
-          "totalTokenized": 428991763
+          "price": 150.61,
+          "volume24h": 127471702,
+          "marketCap": 431682064,
+          "totalTokenized": 431682064
         }
       ],
       "gapHistory": [],
-      "change24h": -4.76049,
+      "change24h": -3.8249,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -53,14 +53,14 @@
           "issuer": "Aggregated (all issuers)",
           "token": "snxx",
           "network": "Solana",
-          "price": 2.02,
-          "volume24h": 114201280,
-          "marketCap": 9595556,
-          "totalTokenized": 9595556
+          "price": 2.01,
+          "volume24h": 97976775,
+          "marketCap": 9658621,
+          "totalTokenized": 9658621
         }
       ],
       "gapHistory": [],
-      "change24h": -5.0991,
+      "change24h": -8.44268,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -73,34 +73,14 @@
           "issuer": "Aggregated (all issuers)",
           "token": "ant",
           "network": "Solana",
-          "price": 111.12,
-          "volume24h": 81719528,
-          "marketCap": 68174319,
-          "totalTokenized": 68174319
+          "price": 110.6,
+          "volume24h": 77765216,
+          "marketCap": 68033083,
+          "totalTokenized": 68033083
         }
       ],
       "gapHistory": [],
-      "change24h": 0.46665,
-      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
-    },
-    {
-      "id": "direxion-daily-semi-bull-3x-etf",
-      "symbol": "SOXL",
-      "name": "Direxion Daily Semi Bull 3X ETF",
-      "type": "ETF",
-      "quotes": [
-        {
-          "issuer": "Aggregated (all issuers)",
-          "token": "soxl",
-          "network": "Solana",
-          "price": 42.38,
-          "volume24h": 62247602,
-          "marketCap": 148622354,
-          "totalTokenized": 148622354
-        }
-      ],
-      "gapHistory": [],
-      "change24h": -4.54924,
+      "change24h": 0.93604,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -113,14 +93,34 @@
           "issuer": "Aggregated (all issuers)",
           "token": "spcx",
           "network": "Solana",
-          "price": 138.01,
-          "volume24h": 57983387,
-          "marketCap": 274618603,
-          "totalTokenized": 274618603
+          "price": 138.24,
+          "volume24h": 60021613,
+          "marketCap": 274684037,
+          "totalTokenized": 274684037
         }
       ],
       "gapHistory": [],
-      "change24h": -1.22116,
+      "change24h": 1.26408,
+      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
+    },
+    {
+      "id": "direxion-daily-semi-bull-3x-etf",
+      "symbol": "SOXL",
+      "name": "Direxion Daily Semi Bull 3X ETF",
+      "type": "ETF",
+      "quotes": [
+        {
+          "issuer": "Aggregated (all issuers)",
+          "token": "soxl",
+          "network": "Solana",
+          "price": 40.81,
+          "volume24h": 59108397,
+          "marketCap": 143133191,
+          "totalTokenized": 143133191
+        }
+      ],
+      "gapHistory": [],
+      "change24h": -7.45848,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -133,14 +133,14 @@
           "issuer": "Aggregated (all issuers)",
           "token": "mu",
           "network": "Solana",
-          "price": 732.34,
-          "volume24h": 51890519,
-          "marketCap": 122028934,
-          "totalTokenized": 122028934
+          "price": 711.21,
+          "volume24h": 49333476,
+          "marketCap": 118131727,
+          "totalTokenized": 118131727
         }
       ],
       "gapHistory": [],
-      "change24h": 2.7943,
+      "change24h": -1.6365,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -153,34 +153,14 @@
           "issuer": "Aggregated (all issuers)",
           "token": "sndk",
           "network": "Solana",
-          "price": 87.92,
-          "volume24h": 51551053,
-          "marketCap": 36844379,
-          "totalTokenized": 36844379
+          "price": 87.81,
+          "volume24h": 42129515,
+          "marketCap": 36571889,
+          "totalTokenized": 36571889
         }
       ],
       "gapHistory": [],
-      "change24h": -2.04429,
-      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
-    },
-    {
-      "id": "direxion-daily-semi-bear-3x-etf",
-      "symbol": "SOXS",
-      "name": "Direxion Daily Semi Bear 3X ETF",
-      "type": "ETF",
-      "quotes": [
-        {
-          "issuer": "Aggregated (all issuers)",
-          "token": "soxs",
-          "network": "Solana",
-          "price": 44.47,
-          "volume24h": 44828195,
-          "marketCap": 20432154,
-          "totalTokenized": 20432154
-        }
-      ],
-      "gapHistory": [],
-      "change24h": 3.27398,
+      "change24h": -4.14428,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -193,54 +173,14 @@
           "issuer": "Aggregated (all issuers)",
           "token": "googl",
           "network": "Solana",
-          "price": 293.15,
-          "volume24h": 37402648,
-          "marketCap": 213635076,
-          "totalTokenized": 213635076
+          "price": 290.24,
+          "volume24h": 33583647,
+          "marketCap": 211951406,
+          "totalTokenized": 211951406
         }
       ],
       "gapHistory": [],
-      "change24h": -1.70527,
-      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
-    },
-    {
-      "id": "berkshire-hathaway",
-      "symbol": "BRK.B",
-      "name": "Berkshire Hathaway",
-      "type": "Stock",
-      "quotes": [
-        {
-          "issuer": "Aggregated (all issuers)",
-          "token": "brk.b",
-          "network": "Solana",
-          "price": 572.68,
-          "volume24h": 37284726,
-          "marketCap": 4017809,
-          "totalTokenized": 4017809
-        }
-      ],
-      "gapHistory": [],
-      "change24h": -0.59402,
-      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
-    },
-    {
-      "id": "spdr-s-p-500-etf-trust",
-      "symbol": "SPY",
-      "name": "SPDR S&P 500 ETF Trust",
-      "type": "ETF",
-      "quotes": [
-        {
-          "issuer": "Aggregated (all issuers)",
-          "token": "spy",
-          "network": "Solana",
-          "price": 739.42,
-          "volume24h": 36322906,
-          "marketCap": 202446284,
-          "totalTokenized": 202446284
-        }
-      ],
-      "gapHistory": [],
-      "change24h": 0.01997,
+      "change24h": -2.51583,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -253,14 +193,34 @@
           "issuer": "Aggregated (all issuers)",
           "token": "mstr",
           "network": "Solana",
-          "price": 85.19,
-          "volume24h": 31937831,
-          "marketCap": 164264847,
-          "totalTokenized": 164264847
+          "price": 82.7,
+          "volume24h": 33578769,
+          "marketCap": 159437546,
+          "totalTokenized": 159437546
         }
       ],
       "gapHistory": [],
-      "change24h": -1.91158,
+      "change24h": -1.69403,
+      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
+    },
+    {
+      "id": "spdr-s-p-500-etf-trust",
+      "symbol": "SPY",
+      "name": "SPDR S&P 500 ETF Trust",
+      "type": "ETF",
+      "quotes": [
+        {
+          "issuer": "Aggregated (all issuers)",
+          "token": "spy",
+          "network": "Solana",
+          "price": 737.18,
+          "volume24h": 33161469,
+          "marketCap": 202017707,
+          "totalTokenized": 202017707
+        }
+      ],
+      "gapHistory": [],
+      "change24h": -0.22799,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -273,34 +233,34 @@
           "issuer": "Aggregated (all issuers)",
           "token": "crcl",
           "network": "Solana",
-          "price": 50.8,
-          "volume24h": 30680476,
-          "marketCap": 311699804,
-          "totalTokenized": 311699804
+          "price": 49.6,
+          "volume24h": 31773222,
+          "marketCap": 306132640,
+          "totalTokenized": 306132640
         }
       ],
       "gapHistory": [],
-      "change24h": 0.5949,
+      "change24h": 0.97057,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
-      "id": "amazon",
-      "symbol": "AMZN",
-      "name": "Amazon",
-      "type": "Stock",
+      "id": "direxion-daily-semi-bear-3x-etf",
+      "symbol": "SOXS",
+      "name": "Direxion Daily Semi Bear 3X ETF",
+      "type": "ETF",
       "quotes": [
         {
           "issuer": "Aggregated (all issuers)",
-          "token": "amzn",
+          "token": "soxs",
           "network": "Solana",
-          "price": 262.94,
-          "volume24h": 27451903,
-          "marketCap": 35842024,
-          "totalTokenized": 35842024
+          "price": 46.1,
+          "volume24h": 30948256,
+          "marketCap": 21477936,
+          "totalTokenized": 21477936
         }
       ],
       "gapHistory": [],
-      "change24h": 2.29577,
+      "change24h": 7.38167,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -313,54 +273,34 @@
           "issuer": "Aggregated (all issuers)",
           "token": "mrna",
           "network": "Solana",
-          "price": 256.55,
-          "volume24h": 27348330,
-          "marketCap": 6839051,
-          "totalTokenized": 6839051
+          "price": 252.06,
+          "volume24h": 26732478,
+          "marketCap": 6210205,
+          "totalTokenized": 6210205
         }
       ],
       "gapHistory": [],
-      "change24h": 4.32457,
+      "change24h": 5.62553,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
-      "id": "tesla",
-      "symbol": "TSLA",
-      "name": "Tesla",
+      "id": "amazon",
+      "symbol": "AMZN",
+      "name": "Amazon",
       "type": "Stock",
       "quotes": [
         {
           "issuer": "Aggregated (all issuers)",
-          "token": "tsla",
+          "token": "amzn",
           "network": "Solana",
-          "price": 422.92,
-          "volume24h": 26366680,
-          "marketCap": 133356714,
-          "totalTokenized": 133356714
+          "price": 261.04,
+          "volume24h": 24966538,
+          "marketCap": 35768528,
+          "totalTokenized": 35768528
         }
       ],
       "gapHistory": [],
-      "change24h": 0.081,
-      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
-    },
-    {
-      "id": "invesco-qqq-etf",
-      "symbol": "QQQ",
-      "name": "Invesco QQQ ETF",
-      "type": "ETF",
-      "quotes": [
-        {
-          "issuer": "Aggregated (all issuers)",
-          "token": "qqq",
-          "network": "Solana",
-          "price": 665.82,
-          "volume24h": 22838466,
-          "marketCap": 160642509,
-          "totalTokenized": 160642509
-        }
-      ],
-      "gapHistory": [],
-      "change24h": -0.29444,
+      "change24h": -0.33938,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -373,14 +313,14 @@
           "issuer": "Aggregated (all issuers)",
           "token": "koru",
           "network": "Solana",
-          "price": 7.8,
-          "volume24h": 22313345,
-          "marketCap": 33202062,
-          "totalTokenized": 33202062
+          "price": 7.58,
+          "volume24h": 23165159,
+          "marketCap": 32295478,
+          "totalTokenized": 32295478
         }
       ],
       "gapHistory": [],
-      "change24h": 0.66496,
+      "change24h": -2.74693,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -393,34 +333,34 @@
           "issuer": "Aggregated (all issuers)",
           "token": "meta",
           "network": "Solana",
-          "price": 639.98,
-          "volume24h": 20655206,
-          "marketCap": 39834553,
-          "totalTokenized": 39834553
+          "price": 641.59,
+          "volume24h": 22951949,
+          "marketCap": 39977052,
+          "totalTokenized": 39977052
         }
       ],
       "gapHistory": [],
-      "change24h": -1.61704,
+      "change24h": -0.75441,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
-      "id": "sk-hynix",
-      "symbol": "SKHY",
-      "name": "SK Hynix - ADR",
+      "id": "tesla",
+      "symbol": "TSLA",
+      "name": "Tesla",
       "type": "Stock",
       "quotes": [
         {
           "issuer": "Aggregated (all issuers)",
-          "token": "skhy",
+          "token": "tsla",
           "network": "Solana",
-          "price": 132.88,
-          "volume24h": 20060814,
-          "marketCap": 43675951,
-          "totalTokenized": 43675951
+          "price": 423.39,
+          "volume24h": 21784178,
+          "marketCap": 132856166,
+          "totalTokenized": 132856166
         }
       ],
       "gapHistory": [],
-      "change24h": -0.2511,
+      "change24h": 0.20478,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -433,14 +373,74 @@
           "issuer": "Aggregated (all issuers)",
           "token": "aapl",
           "network": "Solana",
-          "price": 351.24,
-          "volume24h": 19399159,
-          "marketCap": 36944685,
-          "totalTokenized": 36944685
+          "price": 351.15,
+          "volume24h": 19761997,
+          "marketCap": 37051240,
+          "totalTokenized": 37051240
         }
       ],
       "gapHistory": [],
-      "change24h": 0.04211,
+      "change24h": -0.24737,
+      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
+    },
+    {
+      "id": "invesco-qqq-etf",
+      "symbol": "QQQ",
+      "name": "Invesco QQQ ETF",
+      "type": "ETF",
+      "quotes": [
+        {
+          "issuer": "Aggregated (all issuers)",
+          "token": "qqq",
+          "network": "Solana",
+          "price": 662.88,
+          "volume24h": 19716562,
+          "marketCap": 160110953,
+          "totalTokenized": 160110953
+        }
+      ],
+      "gapHistory": [],
+      "change24h": -0.87898,
+      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
+    },
+    {
+      "id": "sk-hynix",
+      "symbol": "SKHY",
+      "name": "SK Hynix - ADR",
+      "type": "Stock",
+      "quotes": [
+        {
+          "issuer": "Aggregated (all issuers)",
+          "token": "skhy",
+          "network": "Solana",
+          "price": 130.29,
+          "volume24h": 15166229,
+          "marketCap": 42792684,
+          "totalTokenized": 42792684
+        }
+      ],
+      "gapHistory": [],
+      "change24h": -1.88633,
+      "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
+    },
+    {
+      "id": "berkshire-hathaway",
+      "symbol": "BRK.B",
+      "name": "Berkshire Hathaway",
+      "type": "Stock",
+      "quotes": [
+        {
+          "issuer": "Aggregated (all issuers)",
+          "token": "brk.b",
+          "network": "Solana",
+          "price": 575.83,
+          "volume24h": 12073247,
+          "marketCap": 4101001,
+          "totalTokenized": 4101001
+        }
+      ],
+      "gapHistory": [],
+      "change24h": 1.49856,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
@@ -453,34 +453,34 @@
           "issuer": "Aggregated (all issuers)",
           "token": "bnc",
           "network": "Solana",
-          "price": 3.08,
-          "volume24h": 12207271,
-          "marketCap": 25467681,
-          "totalTokenized": 25467681
+          "price": 3.03,
+          "volume24h": 11235572,
+          "marketCap": 25085131,
+          "totalTokenized": 25085131
         }
       ],
       "gapHistory": [],
-      "change24h": 0.86294,
+      "change24h": 0.10185,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     },
     {
-      "id": "proshares-ultrapro-qqq",
-      "symbol": "TQQQ",
-      "name": "ProShares UltraPro QQQ",
-      "type": "ETF",
+      "id": "amd",
+      "symbol": "AMD",
+      "name": "Advanced Micro Devices",
+      "type": "Stock",
       "quotes": [
         {
           "issuer": "Aggregated (all issuers)",
-          "token": "tqqq",
+          "token": "amd",
           "network": "Solana",
-          "price": 52.18,
-          "volume24h": 11674169,
-          "marketCap": 30663671,
-          "totalTokenized": 30663671
+          "price": 452.6,
+          "volume24h": 10793786,
+          "marketCap": 19217418,
+          "totalTokenized": 19217418
         }
       ],
       "gapHistory": [],
-      "change24h": -0.84818,
+      "change24h": -1.81276,
       "chartNote": "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead."
     }
   ],
