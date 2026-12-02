@@ -1,6 +1,5 @@
-:HL["/stocksplit/_next/static/chunks/27_w36doh8v04.css","style"]
-:HL["/stocksplit/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/stocksplit/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/stocksplit/_next/static/chunks/13wlyf1p2hx1z.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"stocksplit","h":96,"c":"$Q2"}]]
-0:{"b":"ODqrz0kk-dykYBnzRgFBK","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"9z-7QlcOFkPgSsHtNDguB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
