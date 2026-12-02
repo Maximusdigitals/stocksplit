@@ -46,6 +46,14 @@ type RwaMarketRow = {
   symbol?: string;
   name?: string;
   asset_type?: string;
+  // Real /rwas/markets shape (verified 2 Dec 2026 against the live API):
+  // prices live under tokenized_market_data, NOT top-level and NOT in a
+  // tokens[] array (no row in the 100-row response carries either).
+  tokenized_market_data?: {
+    current_price?: number;
+    market_cap?: number;
+    total_volume?: number;
+  };
   current_price?: number;
   market_cap?: number;
   total_volume?: number;
@@ -76,6 +84,18 @@ function toAsset(row: RwaMarketRow): RwaAsset | null {
   const pricedTokens = (row.tokens || []).filter(
     (t) => typeof t.current_price === "number" && (t.current_price as number) > 0,
   );
+  // Real /rwas/markets shape: one aggregated quote per asset under
+  // tokenized_market_data (verified live 2 Dec 2026 — 100/100 rows).
+  // Per-issuer prices only exist in /rwas/{id}/tickers (Basic+), so on
+  // a Demo key every asset has exactly one "Aggregated" quote and the
+  // spread reads 0% — the issuer comparison stays demo until Analyst.
+  const tmd = row.tokenized_market_data;
+  const aggPrice =
+    typeof tmd?.current_price === "number" && (tmd.current_price as number) > 0
+      ? (tmd.current_price as number)
+      : typeof row.current_price === "number" && row.current_price > 0
+        ? row.current_price
+        : null;
   let quotes: IssuerQuote[];
   if (pricedTokens.length > 0) {
     quotes = pricedTokens.map((t) => ({
@@ -87,7 +107,7 @@ function toAsset(row: RwaMarketRow): RwaAsset | null {
       marketCap: t.market_cap || 0,
       totalTokenized: t.market_cap || 0,
     }));
-  } else if (typeof row.current_price === "number" && row.current_price > 0) {
+  } else if (aggPrice !== null) {
     // Aggregated quote only: the markets endpoint aggregates across issuers.
     // Per-issuer prices come from /rwas/{id}/tickers (Basic+).
     quotes = [
@@ -95,10 +115,10 @@ function toAsset(row: RwaMarketRow): RwaAsset | null {
         issuer: "Aggregated (all issuers)",
         token: row.symbol,
         network: "Solana",
-        price: row.current_price,
-        volume24h: row.total_volume || 0,
-        marketCap: row.market_cap || 0,
-        totalTokenized: row.market_cap || 0,
+        price: aggPrice,
+        volume24h: tmd?.total_volume ?? row.total_volume ?? 0,
+        marketCap: tmd?.market_cap ?? row.market_cap ?? 0,
+        totalTokenized: tmd?.market_cap ?? row.market_cap ?? 0,
       },
     ];
   } else {

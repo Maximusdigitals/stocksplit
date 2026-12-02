@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "fetch-rwas": "node scripts/fetch-rwas.mjs",
     "start": "next start",
     "lint": "eslint"
   },

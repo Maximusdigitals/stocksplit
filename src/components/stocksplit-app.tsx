@@ -1,6 +1,9 @@
 // StockSplit — the main screen (Client Component).
-// Fetches from our own /api/rwas route handler (which talks to CoinGecko
-// server-side, or returns clearly-labelled demo data when no key is set).
+// Data sources, in order (see load()): the build-time snapshot
+// public/rwas.json (scripts/fetch-rwas.mjs — the only live source on
+// GitHub Pages, which has no server), our own /api/rwas route handler
+// (which talks to CoinGecko server-side, or returns clearly-labelled
+// demo data when no key is set), then the demo data in the bundle.
 // Mercury (2026-12-02): onyx ground, ivory ink, one cobalt signal.
 // Cards are lifted paper-2, 12px radius, separated by value lift, not
 // borders. Cobalt budget per view: the primary action (Watching),
@@ -75,6 +78,21 @@ const FIXTURES: Record<Exclude<DataMode, "demo">, StockSplitData> = {
   one: ONE_DATA,
 };
 
+// Try one data source, returning null (never throwing) when it is
+// missing, malformed, or the request fails — the caller falls through
+// to the next source in line.
+async function fetchData(url: string): Promise<StockSplitData | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = (await res.json()) as StockSplitData;
+    if (!json || !Array.isArray(json.assets)) return null;
+    return json;
+  } catch {
+    return null;
+  }
+}
+
 // Asset detail — issuer comparison + gap chart + watch controls.
 // Rendered twice, from one source: inline (desktop, lg+) and inside
 // the Vaul bottom sheet (phones, <lg). drawMode "scroll" keeps the
@@ -103,6 +121,25 @@ function AssetDetail({
   drawMode: "scroll" | "mount";
   reveal: boolean;
 }) {
+  // Chart source (live only): the detail fetch (/api/rwas?id=, dev
+  // server) wins when it landed; otherwise the snapshot's own 14-day
+  // series, baked in at build time by scripts/fetch-rwas.mjs. Demo
+  // uses the sample spread history. When neither exists the card says
+  // so instead of drawing nothing — the note never claims a live
+  // chart the data does not have.
+  const livePoints =
+    liveChart && liveChart.points.length > 1 ? liveChart.points : null;
+  const snapshotPoints = asset.gapHistory.length > 1 ? asset.gapHistory : null;
+  const chartPoints =
+    source === "demo" ? asset.gapHistory : livePoints ?? snapshotPoints;
+  const chartNote =
+    source === "demo"
+      ? "Demo spread history (sample data)."
+      : liveChart?.note ||
+        asset.chartNote ||
+        (chartPoints && chartPoints.length > 1
+          ? "Live 14-day price move for this asset."
+          : "Live 14-day chart unavailable — showing the table spread instead.");
   return (
     <section className="flex flex-col gap-5" {...(reveal ? { "data-reveal": true } : {})}>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
@@ -230,24 +267,22 @@ function AssetDetail({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-display"><ChartLine className="size-5 shrink-0 text-muted" aria-hidden="true" /> Gap chart, 14 days</CardTitle>
             <CardDescription className="text-sm text-ink-2">
-              {source === "demo"
-                ? "Demo spread history (sample data)."
-                : liveChart?.note || "Live 14-day price move for this asset."}
+              {chartNote}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {source === "demo" ? (
+            {chartPoints && chartPoints.length > 1 ? (
               <GapChart
-                points={asset.gapHistory}
-                label="Spread"
-                thresholdPct={watch ? watch.thresholdPct : undefined}
+                points={chartPoints}
+                label={source === "demo" ? "Spread" : "Price move"}
+                {...(source === "demo"
+                  ? { thresholdPct: watch ? watch.thresholdPct : undefined }
+                  : {})}
                 drawOnScroll={drawMode === "scroll"}
               />
-            ) : liveChart && liveChart.points.length > 1 ? (
-              <GapChart points={liveChart.points} label="Price move" drawOnScroll={drawMode === "scroll"} />
             ) : (
               <p className="text-sm text-muted">
-                {liveChart?.note || "Loading chart…"} {`Current spread: `}
+                {liveChart?.note || asset.chartNote || "Loading chart…"} {`Current spread: `}
                 <strong className="font-outlier text-accent">{spreadPct(asset.quotes).toFixed(2)}%</strong>
               </p>
             )}
@@ -339,9 +374,17 @@ export default function StockSplitApp() {
   async function load() {
     setRefreshing(true);
     try {
-      const res = await fetch(`${BASE}/api/rwas`);
-      if (!res.ok) throw new Error(`API returned ${res.status}`);
-      const json = (await res.json()) as StockSplitData;
+      // Data sources, in order — (a) the build-time snapshot
+      // (public/rwas.json, written by scripts/fetch-rwas.mjs): the
+      // only live source on GitHub Pages, which has no server;
+      // (b) the dev server route (live when a key is set, demo
+      // otherwise); (c) the demo data shipped in the bundle.
+      const json =
+        (await fetchData(`${BASE}/rwas.json`)) ??
+        (await fetchData(`${BASE}/api/rwas`)) ?? {
+          ...DEMO_DATA,
+          fetchedAt: new Date().toISOString(),
+        };
       // The fetched data is always kept aside (fetchedRef) so the
       // dev toggle can switch back to Demo; it only reaches the
       // screen when no fixture is active (dataModeRef).
@@ -354,9 +397,8 @@ export default function StockSplitApp() {
         if (id) setSelectedId(id);
       }
     } catch {
-      // No server on GitHub Pages (static export): /api/rwas is a baked
-      // static file, and if even that is missing, show the demo data that
-      // ships in the bundle rather than a blank table.
+      // Even the demo fallback failed (should not happen): keep the
+      // screen honest rather than blank.
       const demo = { ...DEMO_DATA, fetchedAt: new Date().toISOString() };
       fetchedRef.current = demo;
       if (dataModeRef.current !== "demo") return;
@@ -568,7 +610,7 @@ export default function StockSplitApp() {
           <div className="flex flex-wrap items-center gap-2">
             {data && data.source === "live" ? (
               <span className="rounded-[4px] bg-paper-3 px-2 py-1 text-xs font-medium text-muted">
-                Live, CoinGecko API
+                Live prices · CoinGecko
               </span>
             ) : (
               <span className="rounded-[4px] bg-paper-3 px-2 py-1 text-xs font-medium text-muted">

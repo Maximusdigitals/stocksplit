@@ -25,9 +25,32 @@ export type RwaAsset = {
   quotes: IssuerQuote[];
   /** Spread history in %, oldest → newest (14 points). */
   gapHistory: number[];
+  /**
+   * Live-chart note for this asset (snapshot only). Present when the
+   * snapshot's 14-day chart is live, or explains why it isn't (the
+   * chart endpoint needs a Basic plan or above). The client shows it
+   * on the chart card; demo assets never carry it.
+   */
+  chartNote?: string;
 };
 
 export type DataSource = "live" | "demo";
+
+/**
+ * Per-section freshness (snapshot only, written by
+ * scripts/fetch-rwas.mjs): which parts of the snapshot are live
+ * CoinGecko data vs demo. The badge reads `source`; this is the
+ * record behind it, so the badge never lies — table prices can be
+ * live while the 14-day charts stay demo on a Demo key.
+ */
+export type DataSections = {
+  /** Table prices from /rwas/markets. */
+  prices: "live" | "demo";
+  /** 14-day charts from /rwas/{id}/market_chart: every / some / no asset. */
+  charts: "live" | "partial" | "demo";
+  /** Venue quotes from /rwas/{id}/tickers (probed once, first asset). */
+  tickers: "live" | "demo";
+};
 
 export type StockSplitData = {
   source: DataSource;
@@ -35,6 +58,8 @@ export type StockSplitData = {
   sourceNote: string;
   fetchedAt: string;
   assets: RwaAsset[];
+  /** Snapshot only: which sections are live vs demo. */
+  sections?: DataSections;
 };
 
 export function cheapest(q: IssuerQuote[]): IssuerQuote {
