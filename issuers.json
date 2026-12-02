@@ -1,0 +1,1267 @@
+{
+  "source": "live",
+  "fetchedAt": "2026-12-02T16:10:34.296Z",
+  "issuers": [
+    {
+      "id": "anchored-ecosystem",
+      "name": "Anchored Capital Ltd (BVI)",
+      "marketCap": 1100448.3815016607,
+      "volume24h": 1.0387777195055954,
+      "tokenCount": 114,
+      "tokens": [
+        {
+          "id": "1-800-flowers-com-inc-astock",
+          "symbol": "aflws",
+          "name": "1-800-Flowers.Com Inc aStock"
+        },
+        {
+          "id": "advanced-micro-devices-astock",
+          "symbol": "aamd",
+          "name": "Advanced Micro Devices aStock"
+        },
+        {
+          "id": "alphabet-astock",
+          "symbol": "agoogl",
+          "name": "Alphabet aStock"
+        },
+        {
+          "id": "amazon-astock",
+          "symbol": "aamzn",
+          "name": "Amazon aStock"
+        },
+        {
+          "id": "anthropic-pbc-anchored-tokenized-stock",
+          "symbol": "aant",
+          "name": "Anthropic PBC (Anchored Tokenized Stock)"
+        },
+        {
+          "id": "apple-astock",
+          "symbol": "aaapl",
+          "name": "Apple aStock"
+        },
+        {
+          "id": "arista-networks-astock",
+          "symbol": "aanet",
+          "name": "Arista Networks aStock"
+        },
+        {
+          "id": "ark-autonomous-technology-astock",
+          "symbol": "aarkq",
+          "name": "ARK Autonomous Technology aStock"
+        },
+        {
+          "id": "arm-holdings-astock",
+          "symbol": "aarm",
+          "name": "Arm Holdings aStock"
+        },
+        {
+          "id": "asml-astock",
+          "symbol": "aasml",
+          "name": "ASML aStock"
+        },
+        {
+          "id": "better-home-finance-holding-co-astock",
+          "symbol": "abetr",
+          "name": "Better Home & Finance Holding Co aStock"
+        },
+        {
+          "id": "broadcom-astock",
+          "symbol": "aavgo",
+          "name": "Broadcom aStock"
+        }
+      ]
+    },
+    {
+      "id": "backpack-securities-ecosystem",
+      "name": "Backpack Securities",
+      "marketCap": 43993053.72602252,
+      "volume24h": 34338151.68868166,
+      "tokenCount": 78,
+      "tokens": [
+        {
+          "id": "1-800-flowers-com-backpack-securities",
+          "symbol": "flws",
+          "name": "1-800-FLOWERS.COM (Backpack Securities)"
+        },
+        {
+          "id": "advanced-micro-devices-backpack-securities",
+          "symbol": "amd",
+          "name": "Advanced Micro Devices (Backpack Securities)"
+        },
+        {
+          "id": "alibaba-group-holding-backpack-securities",
+          "symbol": "baba",
+          "name": "Alibaba Group Holding (Backpack Securities)"
+        },
+        {
+          "id": "alphabet-backpack-securities",
+          "symbol": "googl",
+          "name": "Alphabet (Backpack Securities)"
+        },
+        {
+          "id": "amazon-backpack-securities",
+          "symbol": "amzn",
+          "name": "Amazon (Backpack Securities)"
+        },
+        {
+          "id": "amc-entertainment-backpack-securities",
+          "symbol": "amc",
+          "name": "AMC Entertainment (Backpack Securities)"
+        },
+        {
+          "id": "apple-backpack-securities",
+          "symbol": "aapl",
+          "name": "Apple (Backpack Securities)"
+        },
+        {
+          "id": "blackberry-backpack-securities",
+          "symbol": "bb",
+          "name": "BlackBerry (Backpack Securities)"
+        },
+        {
+          "id": "broadcom-backpack-securities",
+          "symbol": "avgo",
+          "name": "Broadcom (Backpack Securities)"
+        },
+        {
+          "id": "circle-internet-group-backpack-securities",
+          "symbol": "crcl",
+          "name": "Circle Internet Group (Backpack Securities)"
+        },
+        {
+          "id": "coherent-backpack-securities",
+          "symbol": "cohr",
+          "name": "Coherent (Backpack Securities)"
+        },
+        {
+          "id": "coinbase-global-backpack-securities",
+          "symbol": "coin",
+          "name": "Coinbase (Backpack Securities)"
+        }
+      ]
+    },
+    {
+      "id": "bstocks-ecosystem",
+      "name": "BTech Holdings Limited",
+      "marketCap": 1250507949.2255208,
+      "volume24h": 559047013.806213,
+      "tokenCount": 119,
+      "tokens": [
+        {
+          "id": "adobe-bstocks-tokenized-stock",
+          "symbol": "adbeb",
+          "name": "Adobe (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "advanced-micro-devices-bstocks-tokenized-stock",
+          "symbol": "amdb",
+          "name": "Advanced Micro Devices (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "alibaba-bstocks-tokenized-stock",
+          "symbol": "babab",
+          "name": "Alibaba (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "alphabet-bstocks-tokenized-stock",
+          "symbol": "googlb",
+          "name": "Alphabet (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "amazon-bstocks-tokenized-stock",
+          "symbol": "amznb",
+          "name": "Amazon (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "amc-entertainment-holdings-bstocks-tokenized-stock",
+          "symbol": "amcb",
+          "name": "AMC Entertainment Holdings (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "anthropic-bstocks-tokenized-stock",
+          "symbol": "antb",
+          "name": "Anthropic (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "apple-bstocks-tokenized-stock",
+          "symbol": "aaplb",
+          "name": "Apple (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "applied-materials-bstocks-tokenized-stock",
+          "symbol": "amatb",
+          "name": "Applied Materials (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "applied-optoelectronics-bstocks-tokenized-stock",
+          "symbol": "aaoib",
+          "name": "Applied Optoelectronics (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "applovin-bstocks-tokenized-stock",
+          "symbol": "appb",
+          "name": "Applovin (bStocks Tokenized Stock)"
+        },
+        {
+          "id": "arm-bstocks-tokenized-stock",
+          "symbol": "armb",
+          "name": "Arm (bStocks Tokenized Stock)"
+        }
+      ]
+    },
+    {
+      "id": "coinbase-ecosystem",
+      "name": "Coinbase",
+      "marketCap": 38986302.46857025,
+      "volume24h": 115285590.94004501,
+      "tokenCount": 247,
+      "tokens": [
+        {
+          "id": "abercrombie-fitch-co-coinbase-tokenized-stock",
+          "symbol": "anfc",
+          "name": "Abercrombie & Fitch Co. (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "absci-corporation-coinbase-tokenized-stock",
+          "symbol": "absic",
+          "name": "Absci Corporation (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "adobe-inc-coinbase-tokenized-stock",
+          "symbol": "adbec",
+          "name": "Adobe Inc. (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "advanced-micro-devices-inc-coinbase-tokenized-stock",
+          "symbol": "amdc",
+          "name": "Advanced Micro Devices, Inc. (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "aehr-test-systems-coinbase-tokenized-stock",
+          "symbol": "aehrc",
+          "name": "Aehr Test Systems (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "affirm-holdings-inc-coinbase-tokenized-stock",
+          "symbol": "afrmc",
+          "name": "Affirm Holdings, Inc. (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "airbnb-inc-coinbase-tokenized-stock",
+          "symbol": "abnbc",
+          "name": "Airbnb, Inc. (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "allient-inc-coinbase-tokenized-stock",
+          "symbol": "alntc",
+          "name": "Allient Inc. (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "alphabet-coinbase-tokenized-stock",
+          "symbol": "googlc",
+          "name": "Alphabet (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "amazon-coinbase-tokenized-stock",
+          "symbol": "amznc",
+          "name": "Amazon (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "amc-entertainment-holdings-inc-coinbase-tokenized-stock",
+          "symbol": "amcc",
+          "name": "AMC Entertainment Holdings, Inc. (Coinbase Tokenized Stock)"
+        },
+        {
+          "id": "american-airlines-group-inc-coinbase-tokenized-stock",
+          "symbol": "aalc",
+          "name": "American Airlines Group Inc. (Coinbase Tokenized Stock)"
+        }
+      ]
+    },
+    {
+      "id": "comtech-ecosystem",
+      "name": "ComTech",
+      "marketCap": 2821243.369593909,
+      "volume24h": 779699.8829605365,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "comtech-gold",
+          "symbol": "cgo",
+          "name": "Comtech Gold"
+        }
+      ]
+    },
+    {
+      "id": "dinari-ecosystem",
+      "name": "Dinari",
+      "marketCap": 15205723.357916573,
+      "volume24h": 350267.1959467198,
+      "tokenCount": 269,
+      "tokens": [
+        {
+          "id": "2x-bitcoin-strategy-etf-dinari-tokenized-etf",
+          "symbol": "bitx",
+          "name": "2x Bitcoin Strategy ETF (Dinari Tokenized ETF)"
+        },
+        {
+          "id": "2x-ether-etf-dinari-tokenized-etf",
+          "symbol": "ethu",
+          "name": "2x Ether ETF (Dinari Tokenized ETF)"
+        },
+        {
+          "id": "abbott-laboratories-dinari-tokenized-stock",
+          "symbol": "abt",
+          "name": "Abbott Laboratories (Dinari Tokenized Stock)"
+        },
+        {
+          "id": "abbvie-dinari-tokenized-stock",
+          "symbol": "abbv",
+          "name": "AbbVie (Dinari Tokenized Stock)"
+        },
+        {
+          "id": "abrdn-physical-palladium-shares-etf-dinari-tokenized-etf",
+          "symbol": "pall",
+          "name": "abrdn Physical Palladium Shares ETF (Dinari Tokenized ETF)"
+        },
+        {
+          "id": "abrdn-physical-platinum-shares-etf-dinari-tokenized-etf",
+          "symbol": "pplt",
+          "name": "abrdn Physical Platinum Shares ETF (Dinari Tokenized ETF)"
+        },
+        {
+          "id": "abrdn-physical-silver-etf-dinari-tokenized-etf",
+          "symbol": "sivr",
+          "name": "abrdn Physical Silver ETF (Dinari Tokenized ETF)"
+        },
+        {
+          "id": "aci-worldwide-dinari-tokenized-stock",
+          "symbol": "aciw",
+          "name": "ACI Worldwide (Dinari Tokenized Stock)"
+        },
+        {
+          "id": "adecoagro-dinari-tokenized-stock",
+          "symbol": "agro",
+          "name": "Adecoagro (Dinari Tokenized Stock)"
+        },
+        {
+          "id": "adobe-dinari-tokenized-stock",
+          "symbol": "adbe",
+          "name": "Adobe (Dinari Tokenized Stock)"
+        },
+        {
+          "id": "advanced-micro-devices-dinari-tokenized-stock",
+          "symbol": "amd",
+          "name": "Advanced Micro Devices (Dinari Tokenized Stock)"
+        },
+        {
+          "id": "aerovironment-dinari-tokenized-stock",
+          "symbol": "avav",
+          "name": "AeroVironment (Dinari Tokenized Stock)"
+        }
+      ]
+    },
+    {
+      "id": "eqx-ecosystem",
+      "name": "EQX SPC Ltd.",
+      "marketCap": 51192861.51769152,
+      "volume24h": 90522.4019176236,
+      "tokenCount": 12,
+      "tokens": [
+        {
+          "id": "alphabet-class-a-eqx-tokenized-stock",
+          "symbol": "eqgoog",
+          "name": "Alphabet Class A (EQX Tokenized Stock)"
+        },
+        {
+          "id": "amazon-eqx-tokenized-stock",
+          "symbol": "eqamzn",
+          "name": "Amazon (EQX Tokenized Stock)"
+        },
+        {
+          "id": "anthropic-eqx-tokenized-stock",
+          "symbol": "eqant",
+          "name": "Anthropic (EQX Tokenized Stock)"
+        },
+        {
+          "id": "apple-eqx-tokenized-stock",
+          "symbol": "eqaapl",
+          "name": "Apple (EQX Tokenized Stock)"
+        },
+        {
+          "id": "invesco-qqq-trust-eqx-tokenized-etf",
+          "symbol": "eqqqq",
+          "name": "Invesco QQQ Trust (EQX Tokenized ETF)"
+        },
+        {
+          "id": "meta-platforms-eqx-tokenized-stock",
+          "symbol": "eqmeta",
+          "name": "Meta Platforms (EQX Tokenized Stock)"
+        },
+        {
+          "id": "micron-technology-eqx-tokenized-stock",
+          "symbol": "eqmu",
+          "name": "Micron Technology (EQX Tokenized Stock)"
+        },
+        {
+          "id": "microsoft-eqx-tokenized-stock",
+          "symbol": "eqmsft",
+          "name": "Microsoft (EQX Tokenized Stock)"
+        },
+        {
+          "id": "nvidia-eqx-tokenized-stock",
+          "symbol": "eqnvda",
+          "name": "NVIDIA (EQX Tokenized Stock)"
+        },
+        {
+          "id": "spacex-eqx-tokenized-stock",
+          "symbol": "eqspcx",
+          "name": "SpaceX (EQX Tokenized Stock)"
+        },
+        {
+          "id": "spdr-s-p-500-etf-trust-eqx-tokenized-etf",
+          "symbol": "eqspy",
+          "name": "SPDR S&P 500 ETF Trust (EQX Tokenized ETF)"
+        },
+        {
+          "id": "tesla-eqx-tokenized-stock",
+          "symbol": "eqtsla",
+          "name": "Tesla (EQX Tokenized Stock)"
+        }
+      ]
+    },
+    {
+      "id": "figure-markets-ecosystem",
+      "name": "Figure Technology Solutions, Inc.",
+      "marketCap": 0,
+      "volume24h": 0,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "fgrs-figure-tokenized-stock",
+          "symbol": "fgrs",
+          "name": "FGRS (Figure Tokenized Stock)"
+        }
+      ]
+    },
+    {
+      "id": "gate-ecosystem",
+      "name": "Gate",
+      "marketCap": 0,
+      "volume24h": 4036.5694310775,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "openai-gate-pre-ipo",
+          "symbol": "openai",
+          "name": "OpenAI (Gate Pre-IPO)"
+        }
+      ]
+    },
+    {
+      "id": "goldfish-ecosystem",
+      "name": "Goldfish",
+      "marketCap": 74553177.2297415,
+      "volume24h": 79498.88565875952,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "goldfish-gold",
+          "symbol": "ggbr",
+          "name": "Goldfish Gold"
+        }
+      ]
+    },
+    {
+      "id": "japaul-ltd-ecosystem",
+      "name": "Japaul",
+      "marketCap": 0,
+      "volume24h": 0,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "jp-gold-coin",
+          "symbol": "jpgc",
+          "name": "JP Gold Coin"
+        }
+      ]
+    },
+    {
+      "id": "kinesis-ecosystem",
+      "name": "Kinesis Money",
+      "marketCap": 481248410.60606396,
+      "volume24h": 626496.6465240478,
+      "tokenCount": 2,
+      "tokens": [
+        {
+          "id": "kinesis-gold",
+          "symbol": "kau",
+          "name": "Kinesis Gold"
+        },
+        {
+          "id": "kinesis-silver",
+          "symbol": "kag",
+          "name": "Kinesis Silver"
+        }
+      ]
+    },
+    {
+      "id": "matrixdock-ecosystem",
+      "name": "Matrixdock",
+      "marketCap": 66636276.81296224,
+      "volume24h": 583488.283298058,
+      "tokenCount": 2,
+      "tokens": [
+        {
+          "id": "matrixdock-gold",
+          "symbol": "xaum",
+          "name": "Matrixdock Gold"
+        },
+        {
+          "id": "matrixdock-silver",
+          "symbol": "xagm",
+          "name": "Matrixdock Silver"
+        }
+      ]
+    },
+    {
+      "id": "midas-labs-ecosystem",
+      "name": "Midas Labs",
+      "marketCap": 4570403.39288637,
+      "volume24h": 7037.273494305939,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "goldzip-gold",
+          "symbol": "xgz",
+          "name": "GoldZip Gold"
+        }
+      ]
+    },
+    {
+      "id": "mks-pamp-ecosystem",
+      "name": "MKS PAMP",
+      "marketCap": 10303242.443686593,
+      "volume24h": 14310.04866745954,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "gold-token-sa-dgld-tokenized-gold",
+          "symbol": "dgld",
+          "name": "Digital Gold"
+        }
+      ]
+    },
+    {
+      "id": "ondo-tokenized-assets",
+      "name": "Ondo Finance",
+      "marketCap": 896338705.5604955,
+      "volume24h": 131197109.45801307,
+      "tokenCount": 482,
+      "tokens": [
+        {
+          "id": "aaon-ondo-tokenized",
+          "symbol": "aaonon",
+          "name": "AAON (Ondo Tokenized)"
+        },
+        {
+          "id": "abbott-ondo-tokenized-stock",
+          "symbol": "abton",
+          "name": "Abbott (Ondo Tokenized Stock)"
+        },
+        {
+          "id": "abbvie-ondo-tokenized-stock",
+          "symbol": "abbvon",
+          "name": "AbbVie (Ondo Tokenized Stock)"
+        },
+        {
+          "id": "abrdn-physical-palladium-shares-etf-ondo-tokenized-stocks",
+          "symbol": "pallon",
+          "name": "abrdn Physical Palladium Shares ETF (Ondo Tokenized ETF)"
+        },
+        {
+          "id": "abrdn-physical-platinum-shares-etf-ondo-tokenized",
+          "symbol": "pplton",
+          "name": "abrdn Physical Platinum Shares ETF (Ondo Tokenized)"
+        },
+        {
+          "id": "abrdn-physical-precious-metals-basket-shares-etf-ondo-tokenized",
+          "symbol": "gltron",
+          "name": "abrdn Physical Precious Metals Basket Shares ETF (Ondo Tokenized)"
+        },
+        {
+          "id": "ab-ultra-short-income-etf-ondo-tokenized",
+          "symbol": "yearon",
+          "name": "AB Ultra Short Income ETF (Ondo Tokenized)"
+        },
+        {
+          "id": "accenture-ondo-tokenized-stock",
+          "symbol": "acnon",
+          "name": "Accenture (Ondo Tokenized Stock)"
+        },
+        {
+          "id": "acm-research-ondo-tokenized",
+          "symbol": "acmron",
+          "name": "ACM Research (Ondo Tokenized)"
+        },
+        {
+          "id": "adobe-ondo-tokenized-stock",
+          "symbol": "adbeon",
+          "name": "Adobe (Ondo Tokenized Stock)"
+        },
+        {
+          "id": "aehr-test-systems-ondo-tokenized",
+          "symbol": "aehron",
+          "name": "Aehr Test Systems (Ondo Tokenized)"
+        },
+        {
+          "id": "airbnb-ondo-tokenized-stock",
+          "symbol": "abnbon",
+          "name": "Airbnb (Ondo Tokenized Stock)"
+        }
+      ]
+    },
+    {
+      "id": "openstock-ecosystem",
+      "name": "OpenStock",
+      "marketCap": 0,
+      "volume24h": 0,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "sdmc-openstock-pre-ipo",
+          "symbol": "osdmc-pre",
+          "name": "SDMC (Openstock Pre-IPO)"
+        }
+      ]
+    },
+    {
+      "id": "paxos-ecosystem",
+      "name": "Paxos Global",
+      "marketCap": 1631778814.485085,
+      "volume24h": 102692287.3768561,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "pax-gold",
+          "symbol": "paxg",
+          "name": "PAX Gold"
+        }
+      ]
+    },
+    {
+      "id": "pleasing-ecosystem",
+      "name": "Pleasing Market",
+      "marketCap": 0,
+      "volume24h": 0,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "pleasing-gold",
+          "symbol": "pgold",
+          "name": "Pleasing Gold"
+        }
+      ]
+    },
+    {
+      "id": "prestocks-ecosystem",
+      "name": "PreStocks",
+      "marketCap": 9648782.212927159,
+      "volume24h": 302022.8059168617,
+      "tokenCount": 8,
+      "tokens": [
+        {
+          "id": "anduril-prestocks-2",
+          "symbol": "anduril",
+          "name": "Anduril PreStocks"
+        },
+        {
+          "id": "anthropic-prestocks-2",
+          "symbol": "anthropic",
+          "name": "Anthropic PreStocks"
+        },
+        {
+          "id": "kalshi-prestocks",
+          "symbol": "kalshi",
+          "name": "Kalshi PreStocks"
+        },
+        {
+          "id": "neuralink-prestocks",
+          "symbol": "neural",
+          "name": "Neuralink PreStocks"
+        },
+        {
+          "id": "openai-prestocks-2",
+          "symbol": "openai",
+          "name": "OpenAI PreStocks"
+        },
+        {
+          "id": "oura-prestocks",
+          "symbol": "oura",
+          "name": "Oura PreStocks"
+        },
+        {
+          "id": "polymarket-prestocks",
+          "symbol": "polymarket",
+          "name": "Polymarket PreStocks"
+        },
+        {
+          "id": "spacex-prestocks-2",
+          "symbol": "spacex",
+          "name": "SpaceX PreStocks"
+        }
+      ]
+    },
+    {
+      "id": "reality-ecosystem",
+      "name": "Reality",
+      "marketCap": 207287801.55724242,
+      "volume24h": 146152789.98008767,
+      "tokenCount": 1254,
+      "tokens": [
+        {
+          "id": "3m-rstock",
+          "symbol": "rmmm",
+          "name": "3M Tokenized Stock (Reality)"
+        },
+        {
+          "id": "aaon-inc-rstock",
+          "symbol": "raaon",
+          "name": "AAON Tokenized Stock (Reality)"
+        },
+        {
+          "id": "abbott-laboratories-rstock",
+          "symbol": "rabt",
+          "name": "Abbott Tokenized Stock (Reality)"
+        },
+        {
+          "id": "abbvie-rstock",
+          "symbol": "rabbv",
+          "name": "AbbVie Tokenized Stock (Reality)"
+        },
+        {
+          "id": "abivax-s-a-rstock",
+          "symbol": "rabvx",
+          "name": "Abivax S.A. Tokenized Stock (Reality)"
+        },
+        {
+          "id": "abrdn-palladium-etf-trust-rstock",
+          "symbol": "rpall",
+          "name": "abrdn Physical Palladium Shares ETF Tokenized Stock (Reality)"
+        },
+        {
+          "id": "abrdn-platinum-etf-trust-rstock",
+          "symbol": "rpplt",
+          "name": "abrdn Physical Platinum Shares ETF Tokenized Stock (Reality)"
+        },
+        {
+          "id": "abrdn-precious-metals-basket-etf-rstock",
+          "symbol": "rgltr",
+          "name": "abrdn Physical Precious Metals Basket Shares ETF Tokenized Stock (Reality)"
+        },
+        {
+          "id": "accenture-rstock",
+          "symbol": "racn",
+          "name": "Accenture Tokenized Stock (Reality)"
+        },
+        {
+          "id": "acuity-brands-inc-rstock",
+          "symbol": "rayi",
+          "name": "Acuity Brands Tokenized Stock (Reality)"
+        },
+        {
+          "id": "adobe-rstock",
+          "symbol": "radbe",
+          "name": "Adobe Tokenized Stock (Reality)"
+        },
+        {
+          "id": "advanced-drainage-systems-inc-rstock",
+          "symbol": "rwms",
+          "name": "Advanced Drainage Systems Tokenized Stock (Reality)"
+        }
+      ]
+    },
+    {
+      "id": "republic-tokenized-pre-ipo-assets",
+      "name": "Republic",
+      "marketCap": 34666952.24949783,
+      "volume24h": 143878.4788671871,
+      "tokenCount": 2,
+      "tokens": [
+        {
+          "id": "openai-republic-pre-ipo",
+          "symbol": "preopai",
+          "name": "OpenAI (Republic Pre-IPO)"
+        },
+        {
+          "id": "spacex-republic-pre-ipo",
+          "symbol": "prespcx",
+          "name": "SpaceX (Republic Pre-IPO)"
+        }
+      ]
+    },
+    {
+      "id": "robinhood-chain-stocks-ecosystem",
+      "name": "Robinhood Assets (Jersey) Limited",
+      "marketCap": 154690768.79512283,
+      "volume24h": 99916649.25309558,
+      "tokenCount": 205,
+      "tokens": [
+        {
+          "id": "abcellera-biologics-inc-robinhood-token",
+          "symbol": "abcl",
+          "name": "AbCellera Biologics Inc. • Robinhood Token"
+        },
+        {
+          "id": "adobe-inc-robinhood-token",
+          "symbol": "adbe",
+          "name": "Adobe Inc. • Robinhood Token"
+        },
+        {
+          "id": "advanced-energy-industries-inc-robinhood-token",
+          "symbol": "aeis",
+          "name": "Advanced Energy Industries, Inc. • Robinhood Token"
+        },
+        {
+          "id": "aehr-test-systems-robinhood-token",
+          "symbol": "aehr",
+          "name": "Aehr Test Systems • Robinhood Token"
+        },
+        {
+          "id": "aerovironment-inc-robinhood-token",
+          "symbol": "avav",
+          "name": "AeroVironment, Inc. • Robinhood Token"
+        },
+        {
+          "id": "alibaba-robinhood-tokenized-stock",
+          "symbol": "baba",
+          "name": "Alibaba • Robinhood Token"
+        },
+        {
+          "id": "alphabet-class-a-robinhood-tokenized-stock",
+          "symbol": "googl",
+          "name": "Alphabet Class A • Robinhood Token"
+        },
+        {
+          "id": "amazon-robinhood-tokenized-stock",
+          "symbol": "amzn",
+          "name": "Amazon • Robinhood Token"
+        },
+        {
+          "id": "ambarella-inc-robinhood-token",
+          "symbol": "amba",
+          "name": "Ambarella, Inc. • Robinhood Token"
+        },
+        {
+          "id": "amc-entertainment-holdings-inc-robinhood-token",
+          "symbol": "amc",
+          "name": "AMC Entertainment Holdings, Inc. • Robinhood Token"
+        },
+        {
+          "id": "amd-robinhood-tokenized-stock",
+          "symbol": "amd",
+          "name": "AMD • Robinhood Token"
+        },
+        {
+          "id": "amkor-technology-inc-robinhood-token",
+          "symbol": "amkr",
+          "name": "Amkor Technology, Inc. • Robinhood Token"
+        }
+      ]
+    },
+    {
+      "id": "securitize-ecosystem",
+      "name": "Securitize",
+      "marketCap": 43165015.84896244,
+      "volume24h": 0,
+      "tokenCount": 9,
+      "tokens": [
+        {
+          "id": "alphabet-class-a-securitize-tokenized-stock",
+          "symbol": "googl",
+          "name": "Alphabet Class A (Securitize Tokenized Stock)"
+        },
+        {
+          "id": "amazon-securitize-tokenized-stock",
+          "symbol": "amzn",
+          "name": "Amazon (Securitize Tokenized Stock)"
+        },
+        {
+          "id": "apple-securitize-tokenized-stock",
+          "symbol": "aapl",
+          "name": "Apple (Securitize Tokenized Stock)"
+        },
+        {
+          "id": "circle-internet-group-securitize-tokenized-stock",
+          "symbol": "crcl",
+          "name": "Circle Internet Group (Securitize Tokenized Stock)"
+        },
+        {
+          "id": "currenc-group-inc",
+          "symbol": "curr",
+          "name": "CURRENC Group Inc."
+        },
+        {
+          "id": "meta-platforms-securitize-tokenized-stock",
+          "symbol": "meta",
+          "name": "Meta Platforms (Securitize Tokenized Stock)"
+        },
+        {
+          "id": "microsoft-securitize-tokenized-stock",
+          "symbol": "msft",
+          "name": "Microsoft (Securitize Tokenized Stock)"
+        },
+        {
+          "id": "palantir-securitize-tokenized-stock",
+          "symbol": "pltr",
+          "name": "Palantir (Securitize Tokenized Stock)"
+        },
+        {
+          "id": "securitize-corp",
+          "symbol": "secz",
+          "name": "Securitize"
+        }
+      ]
+    },
+    {
+      "id": "st0x-ecosystem",
+      "name": "ST0x",
+      "marketCap": 749125.5402145805,
+      "volume24h": 197745.88373129818,
+      "tokenCount": 21,
+      "tokens": [
+        {
+          "id": "alibaba-st0x-tokenized-stock",
+          "symbol": "wtbaba",
+          "name": "Alibaba (ST0x Tokenized Stock)"
+        },
+        {
+          "id": "blackrock-ishares-0-3-month-treasury-bond-st0x-tokenized-etf",
+          "symbol": "wtsgov",
+          "name": "BlackRock iShares 0-3 Month Treasury Bond (ST0x Tokenized ETF)"
+        },
+        {
+          "id": "coinbase-global-inc-st0x",
+          "symbol": "wtcoin",
+          "name": "Coinbase Global Inc ST0x"
+        },
+        {
+          "id": "constellation-energy-st0x-tokenized-stock",
+          "symbol": "wtceg",
+          "name": "Constellation Energy (ST0x Tokenized Stock)"
+        },
+        {
+          "id": "fgi-industries-st0x-tokenized-stock",
+          "symbol": "wtfgi",
+          "name": "FGI Industries (ST0x Tokenized Stock)"
+        },
+        {
+          "id": "grindr-st0x-tokenized-stock",
+          "symbol": "wtgrnd",
+          "name": "Grindr (ST0x Tokenized Stock)"
+        },
+        {
+          "id": "invesco-nasdaq-100-st0x-tokenized-etf",
+          "symbol": "wtqqqm",
+          "name": "Invesco NASDAQ 100 (ST0x Tokenized ETF)"
+        },
+        {
+          "id": "ishares-gold-trust-st0x-tokenized-etf",
+          "symbol": "wtiau",
+          "name": "iShares Gold Trust (ST0x Tokenized ETF)"
+        },
+        {
+          "id": "krispy-kreme-st0x-tokenized-stock",
+          "symbol": "wtdnut",
+          "name": "Krispy Kreme (ST0x Tokenized Stock)"
+        },
+        {
+          "id": "mcdonald-s-st0x-tokenized-stock",
+          "symbol": "wtmcd",
+          "name": "McDonald's (ST0x Tokenized Stock)"
+        },
+        {
+          "id": "microstrategy-incorporated-st0x",
+          "symbol": "wtmstr",
+          "name": "MicroStrategy Incorporated ST0x"
+        },
+        {
+          "id": "nike-st0x-tokenized-stock",
+          "symbol": "wtnke",
+          "name": "Nike (ST0x Tokenized Stock)"
+        }
+      ]
+    },
+    {
+      "id": "stove-ecosystem",
+      "name": "Stove Finance",
+      "marketCap": 116899.59029075826,
+      "volume24h": 8824.91825453947,
+      "tokenCount": 172,
+      "tokens": [
+        {
+          "id": "abbott-laboratories-stove-tokenized-stock",
+          "symbol": "abts",
+          "name": "Abbott Laboratories (Stove Tokenized Stock)"
+        },
+        {
+          "id": "advanced-micro-devices-stove-tokenized-stock",
+          "symbol": "amds",
+          "name": "Advanced Micro Devices (Stove Tokenized Stock)"
+        },
+        {
+          "id": "agnc-investment-corp-stove-tokenized-stock",
+          "symbol": "agncs",
+          "name": "AGNC Investment Corp (Stove Tokenized Stock)"
+        },
+        {
+          "id": "airbnb-stove-tokenized-stock",
+          "symbol": "abnbs",
+          "name": "Airbnb (Stove Tokenized Stock)"
+        },
+        {
+          "id": "allison-transmission-stove-tokenized-stock",
+          "symbol": "alsns",
+          "name": "Allison Transmission (Stove Tokenized Stock)"
+        },
+        {
+          "id": "allstate-stove-tokenized-stock",
+          "symbol": "alls",
+          "name": "Allstate (Stove Tokenized Stock)"
+        },
+        {
+          "id": "alphabet-a-stove-tokenized-stock",
+          "symbol": "googls",
+          "name": "Alphabet-A (Stove Tokenized Stock)"
+        },
+        {
+          "id": "amazon-stove-tokenized-stock",
+          "symbol": "amzns",
+          "name": "Amazon (Stove Tokenized Stock)"
+        },
+        {
+          "id": "american-airlines-stove-tokenized-stock",
+          "symbol": "aals",
+          "name": "American Airlines (Stove Tokenized Stock)"
+        },
+        {
+          "id": "anthropic-stove-tokenized-stock",
+          "symbol": "ants",
+          "name": "Anthropic (Stove Tokenized Stock)"
+        },
+        {
+          "id": "apollo-global-management-stove-tokenized-stock",
+          "symbol": "apos",
+          "name": "Apollo Global Management (Stove Tokenized Stock)"
+        },
+        {
+          "id": "apple-stove-tokenized-stock",
+          "symbol": "aapls",
+          "name": "Apple (Stove Tokenized Stock)"
+        }
+      ]
+    },
+    {
+      "id": "strato-ecosystem",
+      "name": "STRATO, Inc.",
+      "marketCap": 0,
+      "volume24h": 0,
+      "tokenCount": 2,
+      "tokens": [
+        {
+          "id": "strato-goldst-tokenized-gold",
+          "symbol": "goldst",
+          "name": "Ethereum GOLDST"
+        },
+        {
+          "id": "strato-silvst-tokenized-silver",
+          "symbol": "silvst",
+          "name": "STRATO SILVST Tokenized Silver"
+        }
+      ]
+    },
+    {
+      "id": "streamex-ecosystem",
+      "name": "Streamex",
+      "marketCap": 11242846.583666058,
+      "volume24h": 0,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "streamex-gldy",
+          "symbol": "gldy",
+          "name": "Streamex GLDY"
+        }
+      ]
+    },
+    {
+      "id": "tessera-tokenized-pre-ipo-assets",
+      "name": "Tessera Tokenized Pre-IPO Assets",
+      "marketCap": 0,
+      "volume24h": 0,
+      "tokenCount": 3,
+      "tokens": [
+        {
+          "id": "tessera-kalshi-tokenized-share",
+          "symbol": "tkalshi",
+          "name": "Kalshi (Tessera Pre-IPO)"
+        },
+        {
+          "id": "openai-tessera-pre-ipo",
+          "symbol": "topenai",
+          "name": "OpenAI (Tessera Pre-IPO)"
+        },
+        {
+          "id": "tessera-spacex-tokenized-share",
+          "symbol": "tspacex",
+          "name": "SpaceX (Tessera Pre-IPO)"
+        }
+      ]
+    },
+    {
+      "id": "tether-ecosystem",
+      "name": "Tether",
+      "marketCap": 3053914253.3051524,
+      "volume24h": 150811396.5140444,
+      "tokenCount": 2,
+      "tokens": [
+        {
+          "id": "tether-gold",
+          "symbol": "xaut",
+          "name": "Tether Gold"
+        },
+        {
+          "id": "tether-gold-tokens",
+          "symbol": "xaut0",
+          "name": "Tether Gold Tokens"
+        }
+      ]
+    },
+    {
+      "id": "token-teknoloji-a-s-ecosystem",
+      "name": "Token Teknoloji",
+      "marketCap": 224.05374252057257,
+      "volume24h": 14700.987709271323,
+      "tokenCount": 4,
+      "tokens": [
+        {
+          "id": "gram-gold",
+          "symbol": "gramg",
+          "name": "Gram Gold"
+        },
+        {
+          "id": "gram-silver",
+          "symbol": "grams",
+          "name": "Gram Silver"
+        },
+        {
+          "id": "token-teknoloji-a-s-ons-gold",
+          "symbol": "onsg",
+          "name": "Token Teknoloji A.Ş. ONS Gold"
+        },
+        {
+          "id": "token-teknoloji-a-s-ons-silver",
+          "symbol": "onss",
+          "name": "Token Teknoloji A.Ş. ONS Silver"
+        }
+      ]
+    },
+    {
+      "id": "unitas-ecosystem",
+      "name": "Unitas",
+      "marketCap": 1982386.5000062382,
+      "volume24h": 20.869251434337674,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "unitas-gold",
+          "symbol": "xgld",
+          "name": "Unitas Gold"
+        }
+      ]
+    },
+    {
+      "id": "vnx-commodities-ag-ecosystem",
+      "name": "VNX",
+      "marketCap": 5091593.385348916,
+      "volume24h": 21212.6286545909,
+      "tokenCount": 1,
+      "tokens": [
+        {
+          "id": "vnx-gold",
+          "symbol": "vnxau",
+          "name": "VNX Gold"
+        }
+      ]
+    },
+    {
+      "id": "xstocks-ecosystem",
+      "name": "xStocks",
+      "marketCap": 1097192814.7121952,
+      "volume24h": 101304366.65679082,
+      "tokenCount": 908,
+      "tokens": [
+        {
+          "id": "3m-xstock",
+          "symbol": "mmmx",
+          "name": "3M xStock"
+        },
+        {
+          "id": "3x-short-semiconductor-etf-xstock",
+          "symbol": "soxsx",
+          "name": "3x Short Semiconductor ETF xStock"
+        },
+        {
+          "id": "abbott-xstock",
+          "symbol": "abtx",
+          "name": "Abbott xStock"
+        },
+        {
+          "id": "abbvie-xstock",
+          "symbol": "abbvx",
+          "name": "AbbVie xStock"
+        },
+        {
+          "id": "abrdn-physical-palladium-shares-xstock",
+          "symbol": "pallx",
+          "name": "abrdn Physical Palladium Shares xStock"
+        },
+        {
+          "id": "abrdn-physical-platinum-shares-xstock",
+          "symbol": "ppltx",
+          "name": "abrdn Physical Platinum Shares xStock"
+        },
+        {
+          "id": "accenture-xstock",
+          "symbol": "acnx",
+          "name": "Accenture xStock"
+        },
+        {
+          "id": "adobe-xstock",
+          "symbol": "adbex",
+          "name": "Adobe xStock"
+        },
+        {
+          "id": "advanced-drainage-systems-xstock",
+          "symbol": "wmsx",
+          "name": "Advanced Drainage Systems xStock"
+        },
+        {
+          "id": "advanced-energy-industries-xstock",
+          "symbol": "aeisx",
+          "name": "Advanced Energy Industries xStock"
+        },
+        {
+          "id": "affirm-xstock",
+          "symbol": "afrmx",
+          "name": "Affirm xStock"
+        },
+        {
+          "id": "aflac-xstock",
+          "symbol": "aflx",
+          "name": "Aflac xStock"
+        }
+      ]
+    }
+  ]
+}
