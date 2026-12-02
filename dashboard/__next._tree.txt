@@ -1,5 +1,5 @@
-:HL["/stocksplit/_next/static/chunks/2r7xgo4gmxodk.css","style"]
-:HL["https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap","style"]
+:HL["/stocksplit/_next/static/chunks/2-gtpvktaf2-g.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"dashboard","h":96,"c":"$Q2"}]]
-0:{"b":"3UBdipcmZLjWrzXY4EBdj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"HZ7Mcw8dq662wwqsPfWX-","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
