@@ -1,0 +1,4 @@
+:HL["/stocksplit/_next/static/chunks/1wvqdup26t8_u.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"i3IWWnYEQ35wR8rjlxUZW","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
