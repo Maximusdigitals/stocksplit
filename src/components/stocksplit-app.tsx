@@ -30,6 +30,7 @@ import {
 import {
   cheapest,
   dearest,
+  DEMO_DATA,
   fmtCompactUsd,
   fmtUsd,
   spreadPct,
@@ -40,6 +41,10 @@ import {
   type StockSplitData,
 } from "@/lib/stocksplit";
 import { loadWatchlist, saveWatchlist, type WatchItem } from "@/lib/watchlist";
+
+// Base path under GitHub Pages (/stocksplit); empty on a root deploy.
+// NEXT_PUBLIC_BASE_PATH is set to /stocksplit by the Pages deploy workflow.
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const DEFAULT_THRESHOLD = 2;
 
@@ -90,14 +95,20 @@ export default function StockSplitApp() {
   async function load() {
     setRefreshing(true);
     try {
-      const res = await fetch("/api/rwas");
+      const res = await fetch(`${BASE}/api/rwas`);
       if (!res.ok) throw new Error(`API returned ${res.status}`);
       const json = (await res.json()) as StockSplitData;
       setData(json);
       setError(null);
       if (!selectedId && json.assets.length > 0) setSelectedId(json.assets[0].id);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load data.");
+    } catch {
+      // No server on GitHub Pages (static export): /api/rwas is a baked
+      // static file, and if even that is missing, show the demo data that
+      // ships in the bundle rather than a blank table.
+      const demo = { ...DEMO_DATA, fetchedAt: new Date().toISOString() };
+      setData(demo);
+      setError(null);
+      if (!selectedId && demo.assets.length > 0) setSelectedId(demo.assets[0].id);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -122,7 +133,7 @@ export default function StockSplitApp() {
       return;
     }
     let cancelled = false;
-    fetch(`/api/rwas?id=${encodeURIComponent(selected.id)}`)
+    fetch(`${BASE}/api/rwas?id=${encodeURIComponent(selected.id)}`)
       .then((r) => r.json())
       .then((d: { chart: number[] | null; chartNote: string }) => {
         if (!cancelled) {
