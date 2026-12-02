@@ -40,6 +40,12 @@ export function Skyline({
           pointer-events none; a soft static glow when no pointer is
           present. */}
       <div data-skyline-spot aria-hidden="true" />
+      {/* Idle sway (smoothness fix, 2026-12-02): the skyline container
+          itself only moves on scroll-scrub, so at idle it read as
+          frozen. This inner wrapper breathes continuously (CSS,
+          transform only); GSAP's scrub + tilt own [data-skyline],
+          never this wrapper, so nothing fights. */}
+      <div className="ss-skyline-sway">
       <div className="flex items-end gap-2">
         {bars.map((b, colIdx) => {
           const isTallest = b.spread === max;
@@ -51,7 +57,12 @@ export function Skyline({
           const cells = Math.max(1, Math.round(pct / 10));
           return (
             <div key={b.symbol} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-              <span className={`font-outlier text-[10px] font-medium leading-none ${isTallest ? "text-accent" : "text-muted"}`}>
+              {/* Phone nit (smoothness fix, 2026-12-02): at 390px the
+                  24 value + symbol labels overlap into an unreadable
+                  row — only the tallest column keeps its labels under
+                  640px. textContent is untouched, so the live checks
+                  still read every label. */}
+              <span className={`font-outlier text-[10px] font-medium leading-none ${isTallest ? "text-accent" : "text-muted max-sm:hidden"}`}>
                 {`${b.spread.toFixed(2)}%`}
               </span>
               <div className="flex h-20 w-full items-end sm:h-24">
@@ -64,16 +75,18 @@ export function Skyline({
                     <div
                       key={i}
                       data-skyline-cell
-                      // Mercury 3 ambient wave + breathe: the brightness
-                      // travels across the columns in a 2.4s wave and
-                      // each cell breathes (scaleY, globals.css), so
-                      // the field never sits still. It animates filter
-                      // + transform, never opacity — the scroll scrub
-                      // owns cell opacity (motion.tsx) and the two must
-                      // not fight. Delay per column (0.18s) and per
-                      // cell bottom-up (0.07s), so the breathe travels
-                      // up each column like the field filling. Reduced
-                      // motion disables the wave (globals.css).
+                      // Mercury 3 ambient wave + breathe: each cell
+                      // breathes (scaleY, globals.css) on a 2.4s wave
+                      // that travels up each column, so the field never
+                      // sits still. It animates transform only, never
+                      // opacity — the scroll scrub owns cell opacity
+                      // (motion.tsx) and the two must not fight. (The
+                      // brightness half was cut in the 2026-12-02
+                      // smoothness fix: filter repaint was the top idle
+                      // longtask source.) Delay per column (0.18s) and
+                      // per cell bottom-up (0.07s), so the breathe
+                      // travels up each column like the field filling.
+                      // Reduced motion disables the wave (globals.css).
                       className={`ss-cell-wave w-full flex-1 ${isTallest ? "bg-accent" : "bg-ink/25"} ${
                         i === 0 ? "rounded-t-[6px]" : i === cells - 1 ? "rounded-t-[2px]" : "rounded-[2px]"
                       }`}
@@ -82,10 +95,11 @@ export function Skyline({
                   ))}
                 </div>
               </div>
-              <span className="font-outlier text-[10px] font-medium leading-none text-ink-2">{b.symbol}</span>
+              <span className={`font-outlier text-[10px] font-medium leading-none text-ink-2 ${isTallest ? "" : "max-sm:hidden"}`}>{b.symbol}</span>
             </div>
           );
         })}
+      </div>
       </div>
     </div>
   );

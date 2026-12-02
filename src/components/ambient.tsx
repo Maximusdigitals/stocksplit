@@ -9,14 +9,15 @@
 //
 // Contents, transform/opacity only — never layout properties:
 //   (a) 9 thin diagonal cobalt hairlines (the hero strands' site-wide
-//       cousin — strands.tsx is ivory 6% in the hero; these are cobalt
-//       6% everywhere). Oversized ±10% past the edges so the drift
-//       never exposes a gap. Carries [data-ambient-drift] — GSAP
-//       drives it (motion.tsx wireAmbient: ticker x-drift + scroll
-//       y-drift). The ss-ambient-drift CSS animation is the NO-JS
-//       fallback only: wireAmbient sets animation:none when it takes
-//       over (same pattern as wireTape), so CSS and GSAP never fight
-//       over the same transform.
+//       cousin — strands.tsx is ivory 10% in the hero; these are cobalt
+//       10% everywhere). Oversized ±10% past the edges so the drift
+//       never exposes a gap. Carries [data-ambient-drift] — the x
+//       sine is a WAAPI animation (composite "add", compositor-driven;
+//       motion.tsx wireAmbient) and the y drift is a GSAP scroll
+//       scrub, so the two compose on the one element. The
+//       ss-ambient-drift CSS animation is the NO-JS fallback only:
+//       wireAmbient sets animation:none when it takes over, so CSS
+//       and WAAPI never fight over the same transform.
 //   (b) Three soft cobalt dots, slow CSS breathe/drift keyframes
 //       (26–32s, transform/opacity only). No gradients, no glass.
 //   (c) A grain-shift layer reusing the existing .ss-grain dot pattern
@@ -57,30 +58,32 @@ export function Ambient() {
             x2="110%"
             y2={`${l.y2}%`}
             stroke="#5266eb"
-            strokeOpacity="0.06"
+            strokeOpacity="0.10"
             strokeWidth="1"
           />
         ))}
       </svg>
       {/* (b) Three soft cobalt dots — slow CSS breathe (26–32s).
-          Inline opacity 0.06 is the reduced-motion / no-animation
-          fallback: the breathe keyframe overrides it while running,
-          and when the animation is disabled the dot rests at 0.06
-          instead of full opacity. */}
+          Inline opacity 0.08 is the reduced-motion / no-animation
+          fallback: the breathe keyframe overrides it while running
+          (0.06↔0.13 since the 2026-12-02 smoothness fix — was
+          0.04↔0.09, too faint to read at a glance), and when the
+          animation is disabled the dot rests at 0.08 instead of
+          full opacity. Durations are pinned by the live checks. */}
       <div
         data-ambient-dot
         className="ss-ambient-dot absolute left-[6%] top-[10%] h-56 w-56 rounded-full bg-[#5266eb] blur-3xl"
-        style={{ opacity: 0.06, animationDuration: "26s" }}
+        style={{ opacity: 0.08, animationDuration: "26s" }}
       />
       <div
         data-ambient-dot
         className="ss-ambient-dot absolute right-[4%] top-[48%] h-72 w-72 rounded-full bg-[#5266eb] blur-3xl"
-        style={{ opacity: 0.05, animationDuration: "29s", animationDelay: "-9s" }}
+        style={{ opacity: 0.07, animationDuration: "29s", animationDelay: "-9s" }}
       />
       <div
         data-ambient-dot
         className="ss-ambient-dot absolute bottom-[8%] left-[32%] h-64 w-64 rounded-full bg-[#5266eb] blur-2xl"
-        style={{ opacity: 0.07, animationDuration: "32s", animationDelay: "-17s" }}
+        style={{ opacity: 0.09, animationDuration: "32s", animationDelay: "-17s" }}
       />
       {/* (c) Grain shift — the existing .ss-grain dot pattern, drifting. */}
       <div data-ambient-grain className="ss-grain ss-ambient-grain" aria-hidden="true" />

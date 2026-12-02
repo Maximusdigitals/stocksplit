@@ -310,9 +310,9 @@
 | Text reveal (scrub) | top 85% | top 50%; settled hold ~370px of scroll | was 40% / ~270px |
 | Trace draw (scrub) | top 85% | top 35%; ticker lerp 0.2/frame, snap < 0.0015 | rider visible mid-draw only |
 | Scrub readout hold | pointer leaves | 2.5s visible (75f) + 0.3s fade (9f) = 2.8s (84f) | — |
-| Tape | always | base 85px/s; boost ×6 (clamp 700/−260) | measured rest 85, boost 168–199 (fling-dependent) |
-| Strands | always | drift 18s (540f), ±34px; shimmer ±6px, 1.3s stagger | — |
-| Skyline cells | always | wave 2.4s (72f) + breathe (brightness 1→1.55) | delay 0.35s (11f) + 0.06s/col (2f) |
+| Tape | always | base 85px/s (CSS marquee, duration = copy width / 85); boost ×6 via playbackRate on scroll events | measured rest 85, boost 168–199 (fling-dependent, GSAP driver — re-measure after the 2026-12-02 CSS move) |
+| Strands | always | drift 18s (540f), ±48px; shimmer 9s, ±8px, 1.3s stagger | — |
+| Skyline cells | always | wave 2.4s (72f), scaleY breathe 1→0.94 (brightness 1→1.55 CUT 2026-12-02: filter repaint was the top idle longtask source, 7 longtasks/437ms → 3/171ms over 3s at 4x CPU) | delay 0.35s (11f) + 0.06s/col (2f) |
 | Flag pulse | always | 1.8s (54f), scale 1.18 | — |
 | Bell ring | on fire | 2s (60f), ±8° | — |
 | Magnetic | pointer | quickTo 0.4s (12f); press 0.12s down (4f) / 0.3s up (9f) | defers to [data-entering] |

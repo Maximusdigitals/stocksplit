@@ -270,14 +270,23 @@ export default function Home() {
               layer (speed -14, wrapper oversized 8% so the drift
               never exposes an edge) and the grain rides the other
               way (speed +10) — hero, strands and grain move at
-              different rates as you scroll. */}
-          <div data-parallax data-parallax-speed="-14" className="absolute -inset-y-[8%] inset-x-0 overflow-hidden" aria-hidden="true">
+              different rates as you scroll. pointer-events-none on
+              the strands wrapper (regression fix, 2026-12-02): the
+              wrapper is absolute and oversized, so it spanned the
+              whole hero including the tape row below the CTAs, and
+              intercepted every tap on the Pause/Refresh buttons —
+              the SVG inside already ignores pointers, the wrapper
+              did not. Nothing listens for pointers on this layer:
+              the parallax is a GSAP scroll scrub (motion.tsx
+              wireParallax), so dropping its hit-testing changes
+              nothing about the drift. */}
+          <div data-parallax data-parallax-speed="-14" className="pointer-events-none absolute -inset-y-[8%] inset-x-0 overflow-hidden" aria-hidden="true">
             <Strands />
           </div>
           <div className="ss-grain" data-parallax data-parallax-speed="10" aria-hidden="true" />
-          <div className="container ss-enter relative flex flex-col gap-10 pb-16 pt-14 sm:pt-20">
+          <div className="container ss-enter relative flex flex-col gap-10 pb-10 pt-14 sm:pt-20">
             <div className="flex flex-col gap-6">
-              <h1 className="max-w-[20ch]">
+              <h1 className="max-w-[20ch] ss-hero-sway">
                 <span className="hero-line-mask">
                   <span className="hero-line" data-hero-line>One stock.</span>
                 </span>
@@ -303,6 +312,84 @@ export default function Home() {
               </div>
             </div>
 
+          </div>
+
+          {/* The tape — moved into the hero (smoothness fix,
+              2026-12-02): it sat 334px below the fold on a phone, so the
+              only fast legible motion was invisible at idle. Now it sits
+              directly under the CTAs, in the first viewport at 390x844.
+              Same strip, same items, same controls — only the position
+              changed. A marquee, not a scroll strip: the list is duplicated
+              once for a seamless loop, one full loop, linear (scrolltide prompt 04) — CSS-driven since
+            the 2026-12-02 smoothness fix, duration set so the base speed
+            is ~85px/s whatever the content width. Pauses on
+            hover and when the tab is hidden. On live: symbol + live
+            price + 24h change (never a spread — spreads are 0 there);
+            on demo: symbol + spread + cheapest issuer. */}
+          <section className="ss-tape overflow-hidden bg-paper-2" aria-label={isLive ? "Live prices by asset" : "Spreads by asset"}>
+          <div className="container flex items-center gap-8 py-4">
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <div className="ss-tape-track font-outlier text-sm">
+                {[0, 1].map((copy) => (
+                  <span key={copy} className="flex shrink-0 items-baseline" aria-hidden={copy === 1}>
+                    {(isLive ? byVolume : ranked).map((r) => (
+                      <span key={`${copy}-${r.asset.symbol}`} className="flex shrink-0 items-baseline gap-2 pr-8">
+                        <span className="font-medium text-ink">{r.asset.symbol}</span>
+                        {isLive ? (
+                          <>
+                            <span className="font-medium text-ink">
+                              {r.price !== null ? fmtUsd(r.price) : "—"}
+                            </span>
+                            <span className="text-muted">{fmtChange(r.asset.change24h)}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="font-medium text-ink">
+                              {r.spread.toFixed(2)}%
+                            </span>
+                            <span className="text-muted">via {r.lo?.issuer ?? "—"}</span>
+                          </>
+                        )}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <span className="flex shrink-0 items-center gap-3">
+              <span className="hidden font-outlier text-xs text-muted md:block">
+                Updated {updatedAt}
+              </span>
+              {/* Refresh re-fetches the snapshot client-side (same
+                  button as the radar's). The snapshot is build-time,
+                  so the time only moves on a new build. */}
+              <button
+                type="button"
+                onClick={() => void load()}
+                disabled={refreshing}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-rule-2 px-3 font-outlier text-xs text-muted hover:text-ink disabled:opacity-60"
+              >
+                <RefreshCw className={`size-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
+                Refresh
+              </button>
+              {/* Explicit pause control for the >5s autoplay loop
+                  (web-design-guidelines): hover-pause alone is not a
+                  control. Delegated in motion.tsx ([data-tape-pause]);
+                  the JS driver honours .ss-tape-paused the same way
+                  the CSS marquee does. */}
+              <button
+                type="button"
+                data-tape-pause
+                aria-pressed="false"
+                className="min-h-11 rounded-pill border border-rule-2 px-3 font-outlier text-xs text-muted hover:text-ink"
+              >
+                Pause ticker
+              </button>
+            </span>
+          </div>
+          </section>
+
+          <div className="container ss-enter relative flex flex-col gap-10 pb-16 pt-10">
             {/* The Skyline (Numeris, maybeflorent): the hero IS the
                 chart — one rounded bar per asset, height ∝ spread
                 (demo) or ∝ |24h change| (live — spreads are 0 there),
@@ -449,74 +536,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* The tape — every asset as a reading. A marquee, not a scroll
-            strip: the list is duplicated once for a seamless loop, one
-            full loop in 40s, linear (scrolltide prompt 04). Pauses on
-            hover and when the tab is hidden. On live: symbol + live
-            price + 24h change (never a spread — spreads are 0 there);
-            on demo: symbol + spread + cheapest issuer. */}
-        <section className="ss-tape overflow-hidden bg-paper-2" aria-label={isLive ? "Live prices by asset" : "Spreads by asset"}>
-          <div className="container flex items-center gap-8 py-4">
-            <div className="min-w-0 flex-1 overflow-hidden">
-              <div className="ss-tape-track font-outlier text-sm">
-                {[0, 1].map((copy) => (
-                  <span key={copy} className="flex shrink-0 items-baseline" aria-hidden={copy === 1}>
-                    {(isLive ? byVolume : ranked).map((r) => (
-                      <span key={`${copy}-${r.asset.symbol}`} className="flex shrink-0 items-baseline gap-2 pr-8">
-                        <span className="font-medium text-ink">{r.asset.symbol}</span>
-                        {isLive ? (
-                          <>
-                            <span className="font-medium text-ink">
-                              {r.price !== null ? fmtUsd(r.price) : "—"}
-                            </span>
-                            <span className="text-muted">{fmtChange(r.asset.change24h)}</span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="font-medium text-ink">
-                              {r.spread.toFixed(2)}%
-                            </span>
-                            <span className="text-muted">via {r.lo?.issuer ?? "—"}</span>
-                          </>
-                        )}
-                      </span>
-                    ))}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <span className="flex shrink-0 items-center gap-3">
-              <span className="hidden font-outlier text-xs text-muted md:block">
-                Updated {updatedAt}
-              </span>
-              {/* Refresh re-fetches the snapshot client-side (same
-                  button as the radar's). The snapshot is build-time,
-                  so the time only moves on a new build. */}
-              <button
-                type="button"
-                onClick={() => void load()}
-                disabled={refreshing}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-rule-2 px-3 font-outlier text-xs text-muted hover:text-ink disabled:opacity-60"
-              >
-                <RefreshCw className={`size-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
-                Refresh
-              </button>
-              {/* Explicit pause control for the >5s autoplay loop
-                  (web-design-guidelines): hover-pause alone is not a
-                  control. Delegated in motion.tsx ([data-tape-pause]);
-                  the JS driver honours .ss-tape-paused the same way
-                  the CSS marquee does. */}
-              <button
-                type="button"
-                data-tape-pause
-                aria-pressed="false"
-                className="min-h-11 rounded-pill border border-rule-2 px-3 font-outlier text-xs text-muted hover:text-ink"
-              >
-                Pause ticker
-              </button>
-            </span>
-          </div>
-        </section>
 
         {/* The light band (Numeris dark→light flip, maybeflorent): the
             argument flips to Strandly light #F0F1F4 while the hero and

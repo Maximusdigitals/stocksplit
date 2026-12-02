@@ -13,7 +13,9 @@
 // saved scrolltide prompts (duplicates/scrolltide/prompts.md):
 //   (1) scroll hero, one move — the headline lines travel and vanish;
 //   (2) the gap trace draws as you scroll to it (prompt 01/08);
-//   (3) the tape loops at honest speed, 40s (prompt 04).
+//   (3) the tape loops at honest speed, ~85px/s (prompt 04) —
+//       CSS-driven since the 2026-12-02 smoothness fix (the JS
+//       driver used to write its transform every frame).
 // Everything else is entrance choreography on the same easing:
 // section reveals, count-up figures, staggered cards, alert entrance.
 //
@@ -115,6 +117,8 @@ type LenisLike = {
   destroy: () => void;
   scrollTo: (target: string | number, opts?: { offset?: number }) => void;
   velocity: number;
+  isScrolling: boolean | string;
+  time: number;
 };
 
 export function Motion() {
@@ -240,10 +244,69 @@ export function Motion() {
         // 0.1). One rAF loop runs the page: GSAP's ticker drives
         // Lenis (below) and every ScrollTrigger; nothing else spins
         // its own loop while scrolling.
+        //
+        // Rest gate (smoothness fix, 2026-12-02): at rest the ticker
+        // must do NO work — Lenis' raf is only called while a scroll
+        // is in flight. Wheel / touch / key / anchor / any Lenis
+        // scroll event wakes it; once Lenis reports settled
+        // (isScrolling false, velocity ~0) the gate sleeps again.
+        // Native scrolls (window.scrollTo, scrollIntoView) sync
+        // Lenis via its own listener and ScrollTrigger via its own,
+        // so they need no wake — but Lenis still emits 'scroll' for
+        // them, which wakes the gate for the 400ms settle window.
         lenis = new Lenis({ lerp: 0.09, smoothWheel: true }) as LenisLike;
         lenis.on("scroll", ScrollTrigger.update);
+        // Rest gate (smoothness fix, 2026-12-02): at rest the ticker
+        // must do NO work — Lenis' raf is only called while a scroll
+        // is in flight. Wheel / touch / key / anchor / any Lenis
+        // scroll event wakes it; once Lenis reports settled
+        // (isScrolling false, velocity ~0) the gate sleeps again.
+        // Native scrolls (window.scrollTo, scrollIntoView) sync
+        // Lenis via its own listener and ScrollTrigger via its own,
+        // so they need no wake — but Lenis still emits 'scroll' for
+        // them, which wakes the gate for the 400ms settle window.
+        //
+        // Clock rebase (the gate's sharp edge, measured 2026-12-02):
+        // Lenis steps its tween off the clock it is handed — raf()
+        // advances by (time - this.time) — so a gate that stops
+        // calling raf lets this.time go stale, and the first raf
+        // after waking would see a seconds-long delta and teleport
+        // the scroll to its target in one frame (verified headless:
+        // one wheel jumped scrollY 0→300 in a single advance, then
+        // the gate slept again). On every asleep→awake transition
+        // the gate therefore rebases Lenis's clock to the last GSAP
+        // ticker time — the same clock the ticker will hand raf
+        // next — so the following advance is one normal ~16ms
+        // frame. Without the rebase the gate breaks smooth scroll.
+        let lenisActive = true;
+        let lastTickerMs = 0;
+        const wakeLenis = () => {
+          if (!lenisActive && lenis) {
+            lenis.time = lastTickerMs || performance.now();
+          }
+          lenisActive = true;
+        };
+        const onWheelWake = () => wakeLenis();
+        const onTouchWake = () => wakeLenis();
+        const onKeyWake = (e: KeyboardEvent) => {
+          if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) wakeLenis();
+        };
+        window.addEventListener("wheel", onWheelWake, { passive: true });
+        window.addEventListener("touchmove", onTouchWake, { passive: true });
+        window.addEventListener("keydown", onKeyWake);
+        extraCleanups.push(() => {
+          window.removeEventListener("wheel", onWheelWake);
+          window.removeEventListener("touchmove", onTouchWake);
+          window.removeEventListener("keydown", onKeyWake);
+        });
+        lenis.on("scroll", wakeLenis);
         gsap.ticker.add((time) => {
+          lastTickerMs = time * 1000;
+          if (!lenisActive) return;
           lenis?.raf(time * 1000);
+          if (lenis && lenis.isScrolling === false && Math.abs(lenis.velocity) < 0.05) {
+            lenisActive = false;
+          }
         });
         gsap.ticker.lagSmoothing(0);
 
@@ -257,6 +320,7 @@ export function Motion() {
           const target = document.querySelector(a.hash);
           if (!target) return;
           e.preventDefault();
+          wakeLenis();
           lenis?.scrollTo(a.hash, { offset: -72 });
         };
         document.addEventListener("click", onAnchorClick);
@@ -309,9 +373,17 @@ export function Motion() {
           // through in ~150ms — a flicker, not a pop — so it was
           // turned up to 1.12/16px/0.9s.)
           el.classList.add("ss-count-pop");
+          // Start "top bottom" (regression fix, 2026-12-02): the
+          // record-panel figure sits at ~92% of an 844px phone
+          // viewport at first paint once the tape moved into the
+          // hero, so "top 88%" never fired until the user scrolled
+          // and the panel read 0.00% on load. "top bottom" fires
+          // as soon as the figure's top edge enters the viewport —
+          // in-view-on-load counts immediately, below-fold figures
+          // still wait for scroll-enter (once:true, unchanged).
           ScrollTrigger.create({
             trigger: el,
-            start: "top 88%",
+            start: "top bottom",
             once: true,
             onEnter: () => {
               gsap.fromTo(
@@ -655,76 +727,83 @@ export function Motion() {
           fill.style.clipPath = `inset(0 0 ${((1 - st.progress) * 100).toFixed(1)}% 0)`;
         };
 
-        // Magic UI scroll-based-velocity recipe, in GSAP. The tape is
-        // a CSS marquee in the HTML, so it still loops with JS off;
-        // the JS driver takes over when motion is on. Base 85px/s
-        // (Mercury 3, 2026-12-02: was 60px/s — the tape is the page's
-        // pulse and it still read as a crawl), speeding up with scroll
-        // velocity — the "text moves as you scroll" effect, literally
-        // — and reversing on a fast scroll-up. The boost is ×6 (was
-        // ×4), clamped to 700px/s so a fling never turns it into a
-        // blur. x wraps at one copy's width; the track holds exactly
-        // two copies (page.tsx). The ticker's own time param drives dt
-        // (it pauses when the tab is hidden, and dt is clamped so the
-        // resume jump never teleports the tape).
+        // Magic UI scroll-based-velocity recipe, in GSAP — rebuilt
+        // 2026-12-02 (smoothness fix) so the BASE motion runs on the
+        // compositor, not the main thread. The tape is a CSS marquee
+        // (ss-ticker, globals.css): the animation itself advances the
+        // track every frame with zero JS. JS only does two things,
+        // both off the per-frame path:
+        //   (1) duration: set once (re-set on resize / font arrival)
+        //       so the base speed is ~85px/s whatever the content
+        //       width — duration = one copy's width / 85. A fixed
+        //       40s would crawl on the 6-asset demo tape and race on
+        //       the 24-asset live one.
+        //   (2) boost: on Lenis scroll events only, the running CSS
+        //       animation's playbackRate is raised with scroll
+        //       velocity (×1 + |v|·0.3, clamped ×6 — the old ×6
+        //       boost, now as a rate, not a per-frame transform
+        //       write) and restored to ×1 400ms after the last
+        //       scroll event. At rest there are no scroll events, so
+        //       no JS writes at all — the compositor owns the tape.
+        // Pause still works in pure CSS (.ss-tape-paused /
+        // :hover set animation-play-state: paused); the pause
+        // button and the visibility handler only toggle the class.
         const wireTape = () => {
           const track = document.querySelector<HTMLElement>(".ss-tape-track:not([data-wired])");
           if (!track) return;
           track.dataset.wired = "1";
-          track.style.animation = "none";
-          // The wrap point is one copy's width — a layout read. The
-          // track's content is static, so measure once and re-measure
-          // on resize / font arrival; reading scrollWidth every frame
-          // would force a layout per frame.
-          let half = track.scrollWidth / 2;
-          const recompute = () => {
-            half = track.scrollWidth / 2;
+          const setDuration = () => {
+            const half = track.scrollWidth / 2;
+            if (half > 0) track.style.animationDuration = `${(half / 85).toFixed(2)}s`;
           };
-          window.addEventListener("resize", recompute);
-          document.fonts?.ready.then(recompute);
-          extraCleanups.push(() => window.removeEventListener("resize", recompute));
-          let x = 0;
-          let last = 0;
-          const tick = (time: number) => {
-            const dt = Math.min(0.05, Math.max(0, time - last));
-            last = time;
-            // The pause button (page.tsx, [data-tape-pause]) toggles
-            // .ss-tape-paused on the section — the JS driver honours
-            // it the same way the CSS marquee does (hover / tab-hide).
-            // Keep `last` current so resuming never teleports the tape.
-            if (track.closest(".ss-tape")?.classList.contains("ss-tape-paused")) return;
-            const v = lenis?.velocity ?? 0;
-            const speed = Math.min(700, Math.max(-260, 85 + v * 6));
-            x -= speed * dt;
-            if (half > 0) {
-              x %= half;
-              if (x > 0) x -= half;
-            }
-            track.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+          setDuration();
+          window.addEventListener("resize", setDuration);
+          document.fonts?.ready.then(setDuration);
+          extraCleanups.push(() => window.removeEventListener("resize", setDuration));
+          let restoreTimer: ReturnType<typeof setTimeout> | null = null;
+          const onScroll = () => {
+            const anim = track.getAnimations()[0] as CSSAnimation | undefined;
+            if (!anim) return;
+            const v = Math.abs(lenis?.velocity ?? 0);
+            anim.playbackRate = Math.min(6, 1 + v * 0.3);
+            if (restoreTimer) clearTimeout(restoreTimer);
+            restoreTimer = setTimeout(() => {
+              anim.playbackRate = 1;
+            }, 400);
           };
-          gsap.ticker.add(tick);
+          lenis?.on("scroll", onScroll);
+          extraCleanups.push(() => {
+            if (restoreTimer) clearTimeout(restoreTimer);
+          });
         };
 
         // Ambient background layer (2026-12-02, Maxwell's explicit
         // ask — background movement across the whole site). Two
-        // motions on the one [data-ambient-drift] SVG, both GSAP-owned
-        // so they compose instead of fighting (GSAP tracks x and
-        // yPercent as separate transform components):
-        //   (1) ticker drift: slow x sine, ±40px on a ~24s cycle,
-        //       pure math on the ticker's time param — same pattern
-        //       as wireTape's tick, no layout reads, nothing measured
-        //       per frame;
+        // motions on the one [data-ambient-drift] SVG:
+        //   (1) ticker drift: slow x sine, ±40px on a ~24s cycle;
         //   (2) scroll drift: yPercent ±4 across the whole page
         //       (ScrollTrigger scrub, trigger document.body — the
         //       element is fixed, so its own viewport transit is
         //       meaningless; same fromTo/scrub pattern as
         //       wireParallax, different trigger).
-        // The CSS ss-ambient-drift animation is the no-JS fallback:
-        // it is switched off here (animation:none, same as wireTape)
-        // the moment GSAP takes over, so CSS never overrides the
-        // GSAP-written transform. The dots and grain are CSS-only —
-        // GSAP never touches them.
-        // Reduced-motion guard, explicit: do not start the ticker
+        // Smoothness fix (2026-12-02): the x sine used to run on
+        // GSAP's ticker (gsap.set every frame). It now runs as a
+        // Web Animations API animation with composite "add" — the
+        // compositor advances it, and it ADDS its translateX on top
+        // of GSAP's inline transform, so the yPercent scrub (which
+        // GSAP still owns, scroll-driven only) is untouched and the
+        // computed transform carries both (x from WAAPI, y from
+        // GSAP — verified in Chromium before wiring it this way:
+        // a replace-composite WAAPI transform would clobber the
+        // inline y, and the individual `translate` property is
+        // invisible to getComputedStyle().transform). The CSS
+        // ss-ambient-drift animation stays the no-JS fallback and
+        // is still switched off here (animation:none), so the
+        // element keeps data-wired=1 and animationName "none" —
+        // the live checks read the drift off the computed
+        // transform. The dots and grain are CSS-only — GSAP never
+        // touches them.
+        // Reduced-motion guard, explicit: do not start the drift
         // when reduced motion is on. (The early return at the top of
         // this effect already skips ALL GSAP wiring under reduced
         // motion, so this is belt-and-braces — stated, not relied on.)
@@ -734,11 +813,15 @@ export function Motion() {
           if (!el) return;
           el.dataset.wired = "1";
           el.style.animation = "none";
-          const tick = (time: number) => {
-            gsap.set(el, { x: Math.sin((time / 24) * Math.PI * 2) * 40 });
-          };
-          gsap.ticker.add(tick);
-          extraCleanups.push(() => gsap.ticker.remove(tick));
+          // GSAP first, with a clean x=0, so its transform cache
+          // never bakes in a WAAPI offset; the WAAPI animation
+          // starts after, adding x on top.
+          gsap.set(el, { x: 0 });
+          const drift = el.animate(
+            [{ transform: "translateX(-40px)" }, { transform: "translateX(40px)" }],
+            { duration: 24000, iterations: Infinity, direction: "alternate", easing: "ease-in-out", composite: "add" },
+          );
+          extraCleanups.push(() => drift.cancel());
           gsap.fromTo(
             el,
             { yPercent: -4 },

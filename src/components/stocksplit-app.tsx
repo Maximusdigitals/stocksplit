@@ -395,6 +395,50 @@ export default function StockSplitApp() {
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"All" | AssetType>("All");
   const [watchlist, setWatchlist] = useState<WatchItem[]>([]);
+  // Watchlist persistence lives OUTSIDE the setWatchlist updater
+  // (smoothness fix, 2026-12-02): a side effect inside an updater is
+  // a code smell, and StrictMode double-invokes updaters. The state
+  // update itself is synchronous and cheap; the localStorage write is
+  // debounced 200ms, fire-and-forget, and flushed on pagehide /
+  // tab-hide so a quick tab-away never loses the tap. The ref mirror
+  // is refreshed in an effect — React flushes passive effects before
+  // the next discrete event, so a second tap always reads the latest
+  // list (the updater form's race safety, without the side effect).
+  const watchlistRef = useRef<WatchItem[]>([]);
+  useEffect(() => {
+    watchlistRef.current = watchlist;
+  }, [watchlist]);
+  const watchlistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingWatchlist = useRef<WatchItem[] | null>(null);
+  const persistWatchlist = (next: WatchItem[]) => {
+    pendingWatchlist.current = next;
+    if (watchlistTimer.current) clearTimeout(watchlistTimer.current);
+    watchlistTimer.current = setTimeout(() => {
+      watchlistTimer.current = null;
+      if (pendingWatchlist.current) {
+        saveWatchlist(pendingWatchlist.current);
+        pendingWatchlist.current = null;
+      }
+    }, 200);
+  };
+  useEffect(() => {
+    const flush = () => {
+      if (pendingWatchlist.current) {
+        if (watchlistTimer.current) clearTimeout(watchlistTimer.current);
+        saveWatchlist(pendingWatchlist.current);
+        pendingWatchlist.current = null;
+      }
+    };
+    const onVis = () => {
+      if (document.hidden) flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
   const [liveChart, setLiveChart] = useState<{ points: number[]; note: string } | null>(null);
   // Vaul bottom sheet (kevindatas): on phones the asset detail opens
   // as a native sheet instead of pushing the list down; on desktop
@@ -691,14 +735,12 @@ export default function StockSplitApp() {
 
   function toggleWatch(assetId: string) {
     const asset = data?.assets.find((a) => a.id === assetId);
-    const watching = watchlist.some((w) => w.assetId === assetId);
-    setWatchlist((prev) => {
-      const next = prev.some((w) => w.assetId === assetId)
-        ? prev.filter((w) => w.assetId !== assetId)
-        : [...prev, { assetId, thresholdPct: DEFAULT_THRESHOLD }];
-      saveWatchlist(next);
-      return next;
-    });
+    const watching = watchlistRef.current.some((w) => w.assetId === assetId);
+    const next = watching
+      ? watchlistRef.current.filter((w) => w.assetId !== assetId)
+      : [...watchlistRef.current, { assetId, thresholdPct: DEFAULT_THRESHOLD }];
+    setWatchlist(next);
+    persistWatchlist(next);
     // Sonner toast, from the event handler (never an effect — effects
     // double-fire under StrictMode and the toast would duplicate).
     // Stable id so a repeat tap updates the toast instead of stacking.
@@ -720,14 +762,12 @@ export default function StockSplitApp() {
   function setThreshold(assetId: string, pct: number) {
     const clamped = Math.max(0.1, Math.min(25, Number.isFinite(pct) ? pct : DEFAULT_THRESHOLD));
     const asset = data?.assets.find((a) => a.id === assetId);
-    const prev = watchlist.find((w) => w.assetId === assetId);
+    const prev = watchlistRef.current.find((w) => w.assetId === assetId);
     const wasFiring = asset && prev ? spreadPct(asset.quotes) >= prev.thresholdPct : false;
     const nowFiring = asset ? spreadPct(asset.quotes) >= clamped : false;
-    setWatchlist((prev) => {
-      const next = prev.map((w) => (w.assetId === assetId ? { ...w, thresholdPct: clamped } : w));
-      saveWatchlist(next);
-      return next;
-    });
+    const next = watchlistRef.current.map((w) => (w.assetId === assetId ? { ...w, thresholdPct: clamped } : w));
+    setWatchlist(next);
+    persistWatchlist(next);
     // The alert-fires moment: a threshold change that trips a watched
     // asset gets a toast with a View action (opens the asset — the
     // sheet on a phone, the inline panel on desktop).

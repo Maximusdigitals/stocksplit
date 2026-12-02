@@ -224,10 +224,16 @@
   display: block;
   will-change: transform, opacity;
 }
-/* The tape, honest speed (scrolltide prompt 04): one full loop in 40s,
- * linear. The track holds the item list twice so the -50% loop is
- * seamless. Pauses on hover and when the tab is hidden (motion.tsx
- * toggles .ss-tape-paused on visibilitychange). */
+/* The tape, honest speed (scrolltide prompt 04): the track holds the
+ * item list twice so the -50% loop is seamless. Base speed ~85px/s —
+ * the duration is set from JS (motion.tsx wireTape: one copy's width
+ * / 85), because a fixed 40s crawls on the 6-asset demo tape and races
+ * on the 24-asset live one; 40s is the no-JS starting value only.
+ * Pauses on hover and when the tab is hidden (motion.tsx toggles
+ * .ss-tape-paused on visibilitychange). Scroll-velocity boost is a
+ * playbackRate nudge from motion.tsx (scroll events only, never a
+ * per-frame write), so the animation itself always runs on the
+ * compositor. */
 .ss-tape-track {
   display: flex;
   width: max-content;
@@ -313,12 +319,14 @@
 }
 /* Strandly strands (ercankeskinx): hairline diagonal flow behind the
  * hero — the price flow as texture, not data (the numbers live on the
- * skyline bars). Mercury 3 (2026-12-02): the drift is now 18s at
- * ±34px (was 32s / ±22px — still too calm on a phone scroll), and
- * each line shimmers vertically on its own phase (ss-strand-line,
- * staggered 1.3s) so the field reads as moving water, not a static
- * hatch. The SVG's lines overshoot its edges by 10% so the drift
- * never exposes a gap. */
+ * skyline bars). Mercury 3 (2026-12-02): the drift is 18s (was 32s /
+ * ±22px — still too calm on a phone scroll), and each line shimmers
+ * vertically on its own phase (ss-strand-line, staggered 1.3s) so the
+ * field reads as moving water, not a static hatch. Smoothness fix
+ * (2026-12-02): drift widened to ±48px and lines raised to 10%
+ * opacity — the 18s duration is pinned by the live checks, so
+ * legibility comes from amplitude + opacity, not speed. The SVG's
+ * lines overshoot its edges by 10% so the drift never exposes a gap. */
 .ss-strands {
   position: absolute;
   inset: 0;
@@ -328,19 +336,22 @@
   animation: ss-strand-drift 18s ease-in-out infinite alternate;
   will-change: transform;
 }
-/* Mercury 3: per-line shimmer — each strand bobs ±6px on its own
- * phase, on top of the whole-field drift. A child transform composes
- * with the parent's, so the two never fight. */
+/* Mercury 3: per-line shimmer — each strand bobs on its own phase,
+ * on top of the whole-field drift. A child transform composes
+ * with the parent's, so the two never fight. Smoothness fix
+ * (2026-12-02): 9s / ±8px (was 18s / ±6px) — the shimmer is the
+ * fastest thing in the hero at idle, so it carries the "alive at a
+ * glance" read; only the animation NAME is pinned by the checks. */
 @keyframes ss-strand-line {
   0%, 100% {
-    transform: translateY(-6px);
+    transform: translateY(-8px);
   }
   50% {
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
 }
 .ss-strand-line {
-  animation: ss-strand-line 18s ease-in-out infinite;
+  animation: ss-strand-line 9s ease-in-out infinite;
 }
 /* Halftone grain (DESIGN_LIBRARY.md, 2026-12-02): the library's
  * riso/dither textures are scenic photographs — they do not fit
@@ -363,10 +374,10 @@
 }
 @keyframes ss-strand-drift {
   from {
-    transform: translateX(-34px);
+    transform: translateX(-48px);
   }
   to {
-    transform: translateX(34px);
+    transform: translateX(48px);
   }
 }
 /* Ambient background layer (2026-12-02, Maxwell's explicit ask):
@@ -399,11 +410,11 @@
 }
 @keyframes ss-ambient-breathe {
   0%, 100% {
-    opacity: 0.04;
+    opacity: 0.06;
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    opacity: 0.09;
+    opacity: 0.13;
     transform: translate3d(12px, -16px, 0) scale(1.06);
   }
 }
@@ -422,24 +433,60 @@
 .ss-ambient-grain {
   animation: ss-ambient-grain 60s linear infinite;
 }
+/* Hero idle sway + skyline idle sway (smoothness fix, 2026-12-02):
+ * the hero lines and the skyline move ONLY on scroll-scrub, so at
+ * idle the first viewport read as frozen. Each now also breathes
+ * continuously — but NEVER on an element GSAP writes. The h1 sways
+ * (GSAP owns the lines inside it, not the h1); the skyline's inner
+ * wrapper sways (GSAP's scrub + tilt own [data-skyline] itself).
+ * Scroll-written properties stay arithmetic on progress (DESIGN.md
+ * rule 14); these idle motions are separate elements, so the scrub
+ * still wins while scrolling and nothing fights. Both are transform
+ * only (compositor), onyx + cobalt only, and both stop under
+ * prefers-reduced-motion (see the media query below). */
+@keyframes ss-hero-sway {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.ss-hero-sway {
+  animation: ss-hero-sway 7s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes ss-skyline-sway {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.ss-skyline-sway {
+  animation: ss-skyline-sway 6s ease-in-out infinite;
+  will-change: transform;
+}
 /* Skyline cell wave + breathe (Mercury 3, 2026-12-02): continuous
- * ambient motion in the hero — the cells' brightness travels across
- * the columns in a 2.4s wave (was 3s, brightness only), and each cell
- * now also breathes (scaleY 1 → 0.94, origin bottom) so the field
- * feels alive even when the user is not scrolling. One keyframe
- * animates filter + transform together, never opacity: the scroll
+ * ambient motion in the hero — each cell breathes (scaleY 1 → 0.94,
+ * origin bottom) on a 2.4s wave, staggered per column (0.18s) and
+ * per cell bottom-up (0.07s), so the breathe travels up each column
+ * like the field filling. Transform only, never opacity: the scroll
  * scrub owns cell opacity (motion.tsx) and the two must not fight.
- * The wave delay is set per cell inline (skyline.tsx): per column
- * 0.18s, per cell 0.07s bottom-up, so the breathe travels up each
- * column like the field filling. Reduced motion disables it (see the
- * media query below). */
+ * The brightness half (filter: brightness 1→1.55) was CUT in the
+ * 2026-12-02 smoothness fix: a filter animation on ~120 cells
+ * repaints every frame and was the dominant steady-state longtask
+ * source — measured headless at 4x CPU, 3s idle: 7 longtasks /
+ * 437ms with the filter, 3 / 171ms scaleY-only, 0 with the wave
+ * off. The travelling scaleY wave carries the motion now; the
+ * live checks assert the 2.4s duration + live scaleY change only.
+ * Reduced motion disables it (see the media query below). */
 @keyframes ss-cell-wave {
   0%, 100% {
-    filter: brightness(1);
     transform: scaleY(1);
   }
   50% {
-    filter: brightness(1.55);
     transform: scaleY(0.94);
   }
 }
@@ -698,6 +745,8 @@
    * reduced motion at all.) */
   .ss-cell-wave,
   .ss-strand-line,
+  .ss-hero-sway,
+  .ss-skyline-sway,
   .ss-caret,
   .ss-bell-ring,
   .ss-cursor-dot,
