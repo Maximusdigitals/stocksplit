@@ -1,0 +1,55 @@
+# Deploy StockSplit to GitHub Pages (no other account, no hosting service).
+# Builds the Next.js app as a static export (GITHUB_PAGES=true) and publishes
+# the out/ folder with GitHub's own deploy-pages action.
+# Live URL: https://maximusdigitals.github.io/stocksplit/
+# Before the first run, enable Pages in the repo: Settings → Pages →
+# Build and deployment → Source: GitHub Actions.
+# The site runs on demo data on Pages (no server, so no live API calls).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Remove server-only API route for static export
+        run: rm -rf src/app/api
+      - name: Build static export
+        run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_BASE_PATH: /stocksplit
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
