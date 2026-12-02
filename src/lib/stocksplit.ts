@@ -26,6 +26,13 @@ export type RwaAsset = {
   /** Spread history in %, oldest → newest (14 points). */
   gapHistory: number[];
   /**
+   * 24h price change in %, from tokenized_market_data
+   * (price_change_percentage_24h). Live on every key incl. Demo.
+   * Undefined when the source did not carry it (fixtures, old
+   * snapshots) — the UI shows "—" and sorts it last, never 0.
+   */
+  change24h?: number;
+  /**
    * Live-chart note for this asset (snapshot only). Present when the
    * snapshot's 14-day chart is live, or explains why it isn't (the
    * chart endpoint needs a Basic plan or above). The client shows it
@@ -50,6 +57,27 @@ export type DataSections = {
   charts: "live" | "partial" | "demo";
   /** Venue quotes from /rwas/{id}/tickers (probed once, first asset). */
   tickers: "live" | "demo";
+};
+
+/**
+ * Issuer directory data (scripts/fetch-rwas.mjs, /rwas/issuers/list +
+ * /rwas/issuers/{id} — both work on the free Demo key). Only what the
+ * API returns: name, market cap, 24h volume, token count + the first
+ * tokens. Nothing invented — a failed detail fetch leaves 0/"—".
+ */
+export type IssuerInfo = {
+  id: string;
+  name: string;
+  marketCap: number;
+  volume24h: number;
+  tokenCount: number;
+  tokens: { id: string; symbol: string; name: string }[];
+};
+
+export type IssuersData = {
+  source: "live" | "demo";
+  fetchedAt: string;
+  issuers: IssuerInfo[];
 };
 
 export type StockSplitData = {
@@ -108,8 +136,9 @@ function asset(
   seed: number,
   gapBase: number,
   quotes: IssuerQuote[],
+  change24h = 0,
 ): RwaAsset {
-  return { id, symbol, name, type, quotes, gapHistory: seededWalk(seed, 14, gapBase, 0.7) };
+  return { id, symbol, name, type, quotes, gapHistory: seededWalk(seed, 14, gapBase, 0.7), change24h };
 }
 
 /**
@@ -127,35 +156,40 @@ export const DEMO_DATA: StockSplitData = {
       { issuer: "Backed", token: "xAAPL", network: "Solana", price: 268.42, volume24h: 1840000, marketCap: 41200000, totalTokenized: 18200000 },
       { issuer: "Dinari", token: "dAAPL", network: "Solana", price: 267.1, volume24h: 960000, marketCap: 23800000, totalTokenized: 9400000 },
       { issuer: "Ondo", token: "AAPLon", network: "Solana", price: 269.85, volume24h: 2210000, marketCap: 51700000, totalTokenized: 22600000 },
-    ]),
+    ], 0.84),
     asset("nvidia-corp", "NVDA", "NVIDIA Corp.", "Stock", 23, 1.9, [
       { issuer: "Backed", token: "xNVDA", network: "Solana", price: 192.3, volume24h: 3120000, marketCap: 68400000, totalTokenized: 30100000 },
       { issuer: "Dinari", token: "dNVDA", network: "Solana", price: 190.85, volume24h: 1480000, marketCap: 33900000, totalTokenized: 14200000 },
       { issuer: "xStocks", token: "NVDAx", network: "Solana", price: 193.6, volume24h: 2740000, marketCap: 59800000, totalTokenized: 26400000 },
-    ]),
+    ], -1.18),
     asset("tesla-inc", "TSLA", "Tesla Inc.", "Stock", 37, 2.6, [
       { issuer: "Backed", token: "xTSLA", network: "Solana", price: 418.2, volume24h: 2980000, marketCap: 61200000, totalTokenized: 27800000 },
       { issuer: "Dinari", token: "dTSLA", network: "Solana", price: 411.9, volume24h: 1210000, marketCap: 27400000, totalTokenized: 11900000 },
       { issuer: "xStocks", token: "TSLAx", network: "Solana", price: 420.05, volume24h: 2650000, marketCap: 55300000, totalTokenized: 24100000 },
-    ]),
+    ], 2.41),
     asset("microsoft-corp", "MSFT", "Microsoft Corp.", "Stock", 41, 1.1, [
       { issuer: "Backed", token: "xMSFT", network: "Solana", price: 508.4, volume24h: 1640000, marketCap: 38900000, totalTokenized: 17100000 },
       { issuer: "Dinari", token: "dMSFT", network: "Solana", price: 505.15, volume24h: 820000, marketCap: 19600000, totalTokenized: 8300000 },
       { issuer: "Ondo", token: "MSFTon", network: "Solana", price: 510.2, volume24h: 1980000, marketCap: 44200000, totalTokenized: 19800000 },
-    ]),
+    ], 0.52),
     asset("spy-etf", "SPY", "SPDR S&P 500 ETF", "ETF", 53, 0.8, [
       { issuer: "Backed", token: "xSPY", network: "Solana", price: 684.1, volume24h: 980000, marketCap: 21400000, totalTokenized: 9600000 },
       { issuer: "Dinari", token: "dSPY", network: "Solana", price: 681.55, volume24h: 540000, marketCap: 12800000, totalTokenized: 5400000 },
-    ]),
+    ], 0.31),
     asset("gold-spot", "XAU", "Gold (spot)", "Commodity", 67, 1.2, [
       { issuer: "Backed", token: "xGOLD", network: "Solana", price: 248.3, volume24h: 2210000, marketCap: 47600000, totalTokenized: 21300000 },
       { issuer: "Ondo", token: "XAUMon", network: "Solana", price: 246.9, volume24h: 1340000, marketCap: 28900000, totalTokenized: 12700000 },
       { issuer: "Matrixdock", token: "XAUm", network: "Solana", price: 249.75, volume24h: 1870000, marketCap: 39400000, totalTokenized: 17600000 },
-    ]),
+    ], 0.69),
   ],
 };
 
 export function fmtUsd(n: number): string {
+  // Win fix (2026-12-02): an exact zero rendered as "$0.0000" — the
+  // sub-$1 branch (4 decimals, for tiny prices) caught it. Zero is
+  // not a tiny price; it is no money, and reads "$0.00" everywhere
+  // (the live calculator's "$0.00 saved", the live Before/after).
+  if (n === 0) return "$0.00";
   return n >= 1
     ? `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     : `$${n.toFixed(4)}`;

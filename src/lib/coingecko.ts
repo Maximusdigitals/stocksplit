@@ -53,6 +53,7 @@ type RwaMarketRow = {
     current_price?: number;
     market_cap?: number;
     total_volume?: number;
+    price_change_percentage_24h?: number;
   };
   current_price?: number;
   market_cap?: number;
@@ -96,6 +97,11 @@ function toAsset(row: RwaMarketRow): RwaAsset | null {
       : typeof row.current_price === "number" && row.current_price > 0
         ? row.current_price
         : null;
+  // 24h change, live on every plan incl. Demo — the movers sort.
+  const change24h =
+    typeof tmd?.price_change_percentage_24h === "number"
+      ? (tmd.price_change_percentage_24h as number)
+      : undefined;
   let quotes: IssuerQuote[];
   if (pricedTokens.length > 0) {
     quotes = pricedTokens.map((t) => ({
@@ -131,6 +137,7 @@ function toAsset(row: RwaMarketRow): RwaAsset | null {
     type: typeOf(row),
     quotes,
     gapHistory: [], // filled by the detail route from /market_chart when available
+    change24h,
   };
 }
 

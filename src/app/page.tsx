@@ -11,8 +11,19 @@
 // vanish on scroll; the record panel parallaxes and folds 4°; the tape
 // loops at honest speed; figures count up as they enter; the trace
 // draws as you scroll to it, revealing Summit route markers and the
-// flag at the widest gap. Every number on this page is computed from
-// DEMO_DATA — nothing invented.
+// flag at the widest gap.
+// Data (2026-12-02): the build-time snapshot public/rwas.json
+// (scripts/fetch-rwas.mjs) — the same source as the radar. Live
+// CoinGecko prices on the free Demo key when the snapshot is there;
+// clearly-labelled DEMO_DATA only when the fetch fails or the JSON is
+// malformed. Every number on this page is derived from the loaded
+// snapshot — nothing hardcoded, nothing invented. The page shell
+// renders a dark skeleton until the fetch resolves, so no demo figure
+// ever flashes on live data. On live data spreads read 0% (one
+// Aggregated quote per asset — per-issuer prices need the Analyst
+// plan), so the record panel leads with the biggest 24h mover, the
+// tape shows live price + 24h change, and the skyline bars are the
+// |24h change| (spreads are all 0 there); on demo, spread everywhere.
 // ercankeskinx (2026-12-02): Strandly strands drift behind the hero
 // (the price flow as texture); Summit Orbit's flag flies on the chart;
 // Stillwater's contours stack under the trace; the thread runs down
@@ -24,9 +35,9 @@
 // radar) — one obsessive idea per section, not ten ideas everywhere.
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bell, ChartLine, Table2 } from "lucide-react";
+import { ArrowRight, Bell, ChartLine, RefreshCw, Table2 } from "lucide-react";
 import { GapChart } from "@/components/gap-chart";
 import { Skyline } from "@/components/skyline";
 import { Strands } from "@/components/strands";
@@ -34,9 +45,18 @@ import {
   DEMO_DATA,
   cheapest,
   dearest,
+  fmtCompactUsd,
   fmtUsd,
   spreadPct,
+  totalVolume24h,
+  type IssuerQuote,
+  type RwaAsset,
+  type StockSplitData,
 } from "@/lib/stocksplit";
+
+// Base path under GitHub Pages (/stocksplit); empty on a root deploy.
+// NEXT_PUBLIC_BASE_PATH is set to /stocksplit by the Pages deploy workflow.
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const ENDPOINTS = [
   { path: "/rwas/markets", what: "the aggregated tokenized market" },
@@ -49,53 +69,192 @@ const ENDPOINTS = [
 const MOMENTS = ["Radar", "Issuers", "Trace", "Alerts"] as const;
 type Moment = (typeof MOMENTS)[number];
 
+// One row of the loaded data: the spread math plus the live price
+// (first quote — the Aggregated quote on live data) and 24h volume.
+// lo/hi are null only when an asset carries no quotes at all.
+type Row = {
+  asset: RwaAsset;
+  spread: number;
+  lo: IssuerQuote | null;
+  hi: IssuerQuote | null;
+  price: number | null;
+  volume: number;
+};
+
+async function fetchData(url: string): Promise<StockSplitData | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = (await res.json()) as StockSplitData;
+    if (!json || !Array.isArray(json.assets)) return null;
+    return json;
+  } catch {
+    return null;
+  }
+}
+
+function fmtChange(c?: number): string {
+  return c === undefined ? "—" : `${c >= 0 ? "+" : ""}${c.toFixed(2)}%`;
+}
+
+// Masthead — wordmark, one signal action. Mercury separates by
+// value lift and rhythm, not by rules: no double rule beneath.
+// Shared by the loading shell and the loaded page so the shell
+// already looks like the page.
+function Masthead() {
+  return (
+    <header className="sticky top-0 z-20 bg-paper">
+      <div className="container flex items-center justify-between gap-3 py-4">
+        <Link
+          href="/"
+          translate="no"
+          className="flex min-h-11 items-center font-display text-lg font-medium tracking-[0.01em] text-ink"
+        >
+          STOCK<span className="text-accent">/</span>SPLIT
+        </Link>
+        <nav className="flex items-center gap-2 sm:gap-5">
+          <Link
+            href="/issuers"
+            className="hidden min-h-11 items-center text-sm font-medium text-muted hover:text-ink sm:flex"
+          >
+            Issuers
+          </Link>
+          <Link
+            href="#runs-on"
+            className="hidden min-h-11 items-center text-sm font-medium text-muted hover:text-ink sm:flex"
+          >
+            What it runs on
+          </Link>
+          <Link
+            href="/stocksplit"
+            data-magnetic
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-accent px-4 text-sm font-medium text-accent-ink hover:brightness-110"
+          >
+            Open the radar <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
 export default function Home() {
   const [moment, setMoment] = useState<Moment>("Radar");
   const [alertThreshold, setAlertThreshold] = useState(2);
+  const [data, setData] = useState<StockSplitData | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const rows = DEMO_DATA.assets.map((a) => ({
+  // Same source order as the radar (stocksplit-app.tsx load()):
+  // the build-time snapshot, then the dev server route, then the
+  // demo data shipped in the bundle.
+  async function load() {
+    setRefreshing(true);
+    try {
+      const json =
+        (await fetchData(`${BASE}/rwas.json`)) ??
+        (await fetchData(`${BASE}/api/rwas`)) ?? {
+          ...DEMO_DATA,
+          fetchedAt: new Date().toISOString(),
+        };
+      setData(json);
+    } catch {
+      setData({ ...DEMO_DATA, fetchedAt: new Date().toISOString() });
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Loading shell: dark skeleton, no figures at all — the page never
+  // renders demo numbers first and swaps them. The Motion component's
+  // MutationObserver wires the real content when it mounts.
+  if (!data) {
+    return (
+      <div className="dark ss-dark min-h-screen bg-paper font-sans text-ink">
+        <Masthead />
+        <main id="main" className="flex w-full flex-1 flex-col">
+          <div className="container flex flex-col gap-4 pt-14" aria-live="polite">
+            <div className="h-12 w-2/3 animate-pulse rounded-card bg-paper-2" />
+            <div className="h-6 w-1/2 animate-pulse rounded-card bg-paper-2" />
+            <div className="h-64 animate-pulse rounded-card bg-paper-2" />
+            <div className="h-12 animate-pulse rounded-card bg-paper-2" />
+            <p className="text-sm text-muted">Loading live prices…</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (data.assets.length === 0) {
+    return (
+      <div className="dark ss-dark min-h-screen bg-paper font-sans text-ink">
+        <Masthead />
+        <main id="main" className="flex w-full flex-1 flex-col">
+          <div className="container flex flex-col gap-4 pt-14">
+            <p className="text-base text-ink-2">No assets right now — check back soon.</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  const isLive = data.source === "live";
+  const badge = isLive ? "Live prices · CoinGecko" : "Demo data, sample prices, not live";
+
+  const rows: Row[] = data.assets.map((a) => ({
     asset: a,
     spread: spreadPct(a.quotes),
-    lo: cheapest(a.quotes),
-    hi: dearest(a.quotes),
+    lo: a.quotes.length ? cheapest(a.quotes) : null,
+    hi: a.quotes.length ? dearest(a.quotes) : null,
+    price: a.quotes.length ? a.quotes[0].price : null,
+    volume: totalVolume24h(a),
   }));
   const ranked = [...rows].sort((a, b) => b.spread - a.spread);
   const biggest = ranked[0];
-  const aapl = rows.find((r) => r.asset.symbol === "AAPL") ?? rows[0];
-  const tsla = rows.find((r) => r.asset.symbol === "TSLA") ?? biggest;
-  const savePerUnit = aapl.hi.price - aapl.lo.price;
-  const alertFiring = tsla.spread >= alertThreshold;
+  const byVolume = [...rows].sort((a, b) => b.volume - a.volume);
+  // The top asset: highest 24h volume. Every "See it work" moment,
+  // the response example and Before/after are generic over it.
+  const top = byVolume[0];
+  const top6 = byVolume.slice(0, 6);
+  // The live record: the biggest 24h mover (largest absolute
+  // change24h). Undefined changes sort last, never as 0.
+  const movers = [...rows]
+    .filter((r) => typeof r.asset.change24h === "number")
+    .sort(
+      (a, b) =>
+        Math.abs(b.asset.change24h ?? 0) - Math.abs(a.asset.change24h ?? 0),
+    );
+  const mover = movers[0] ?? biggest;
+  const moverChange = mover.asset.change24h ?? 0;
+  const moverVol = totalVolume24h(mover.asset);
+  const alertFiring = top.spread >= alertThreshold;
+  const savePerUnit = (top.hi?.price ?? 0) - (top.lo?.price ?? 0);
+  const updatedAt = new Date(data.fetchedAt).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  // Skyline heights: spread on demo; |24h change| on live, where every
+  // spread reads 0% (one Aggregated quote per asset) and a spread
+  // skyline would be flat with every bar cobalt.
+  const skylineBars = ranked.map((r) => ({
+    symbol: r.asset.symbol,
+    spread: isLive ? Math.abs(r.asset.change24h ?? 0) : r.spread,
+  }));
+  // The gap board: widest spread on demo, biggest 24h move on live.
+  const board = isLive
+    ? [...rows].sort(
+        (a, b) =>
+          Math.abs(b.asset.change24h ?? 0) - Math.abs(a.asset.change24h ?? 0),
+      )
+    : ranked;
 
   return (
     <div className="dark ss-dark min-h-screen bg-paper font-sans text-ink">
-      {/* Masthead — wordmark, one signal action. Mercury separates by
-          value lift and rhythm, not by rules: no double rule beneath. */}
-      <header className="sticky top-0 z-20 bg-paper">
-        <div className="container flex items-center justify-between gap-3 py-4">
-          <Link
-            href="/"
-            translate="no"
-            className="flex min-h-11 items-center font-display text-lg font-medium tracking-[0.01em] text-ink"
-          >
-            STOCK<span className="text-accent">/</span>SPLIT
-          </Link>
-          <nav className="flex items-center gap-2 sm:gap-5">
-            <Link
-              href="#runs-on"
-              className="hidden min-h-11 items-center text-sm font-medium text-muted hover:text-ink sm:flex"
-            >
-              What it runs on
-            </Link>
-            <Link
-              href="/stocksplit"
-              data-magnetic
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-accent px-4 text-sm font-medium text-accent-ink hover:brightness-110"
-            >
-              Open the radar <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <Masthead />
 
       <main id="main" className="flex w-full flex-1 flex-col">
         {/* Hero — Settled, scroll-driven. The headline is two lines in
@@ -145,16 +304,29 @@ export default function Home() {
             </div>
 
             {/* The Skyline (Numeris, maybeflorent): the hero IS the
-                chart — one rounded bar per asset, height ∝ spread,
-                tallest bar the widest gap. The data is the decoration. */}
+                chart — one rounded bar per asset, height ∝ spread
+                (demo) or ∝ |24h change| (live — spreads are 0 there),
+                tallest bar the widest gap / biggest mover. The data
+                is the decoration. */}
             <div data-hero-fade>
-              <Skyline bars={ranked.map((r) => ({ symbol: r.asset.symbol, spread: r.spread }))} />
+              <Skyline
+                bars={skylineBars}
+                ariaLabel={
+                  data.source === "live"
+                    ? "24h move by asset, as cells"
+                    : "Spreads by asset, as cells"
+                }
+              />
             </div>
 
-            {/* The record — the widest gap, set large. A lifted card:
-                paper-2 on paper, 12px radius, 32px padding on desktop.
-                The gap figure counts up as it enters, and it is the
-                cobalt in this view (accent use 2 of 3). */}
+            {/* The record — the widest gap (demo) or the biggest 24h
+                mover (live), set large. A lifted card: paper-2 on
+                paper, 12px radius, 32px padding on desktop. The
+                figure counts up as it enters, and it is the cobalt
+                in this view (accent use 2 of 3). On live there is no
+                spread to gauge — the gauge block becomes the live
+                price / 24h volume line, and the bottom chart becomes
+                the asset's chart note. */}
             {/* Mercury 3 + Linear (doubleburger, 2026-12-02): the
                 record panel carries a 1px hairline (border-rule) —
                 Linear's hairline on Mercury's graphite card. One
@@ -162,66 +334,112 @@ export default function Home() {
             <div className="ss-spot overflow-hidden rounded-card border border-rule bg-paper-2" data-hero-panel data-spot>
               <div className="p-6 sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="micro micro--signal">Widest gap right now</p>
+                  <p className="micro micro--signal">{isLive ? "Biggest move right now" : "Widest gap right now"}</p>
                   <span className="rounded-[4px] bg-paper-3 px-2 py-1 text-xs font-medium text-muted">
-                    Demo data, sample prices, not live
+                    {badge}
                   </span>
                 </div>
                 <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_15rem] lg:items-end">
                   <div>
-                    <p className="font-outlier text-sm text-muted">
-                      <span className="line-through decoration-bad">{fmtUsd(biggest.hi.price)}</span>
-                      {" at "}
-                      {biggest.hi.issuer}
-                    </p>
-                    <p className="mt-1 font-outlier text-5xl font-medium leading-none tracking-mono-tight text-ink sm:text-6xl">
-                      <span data-count={biggest.spread.toFixed(2)} data-count-decimals="2">{biggest.spread.toFixed(2)}</span>
-                      <span className="ml-[0.06em] text-accent">%</span>
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-ink-2">
-                      {`${biggest.asset.symbol} · ${biggest.asset.name}, cheapest ${biggest.lo.issuer} at `}
-                      <span className="font-outlier font-medium text-ink">{fmtUsd(biggest.lo.price)}</span>
-                      {` · ${biggest.asset.quotes.length} issuers`}
-                    </p>
-                    {/* Brineguard gauge (ercankeskinx): where the widest
-                        gap sits on a 0–3% scale. The fill grows on load;
-                        the number above it is the signal, the gauge is
-                        the measurement. */}
-                    <div className="mt-5">
-                      <p className="micro micro--muted">Gap on a 0–3% scale</p>
-                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule-2" role="img" aria-label={`Widest gap ${biggest.spread.toFixed(2)} percent on a 0 to 3 percent scale`}>
-                        <div
-                          className="ss-gauge h-1 rounded-full bg-ink"
-                          style={{ "--w": `${Math.min(100, (biggest.spread / 3) * 100).toFixed(0)}%` } as React.CSSProperties}
-                        />
-                      </div>
-                      <div className="mt-1 flex justify-between font-outlier text-[10px] text-muted">
-                        <span>0%</span>
-                        <span>3%</span>
-                      </div>
-                    </div>
+                    {isLive ? (
+                      <>
+                        <p className="font-outlier text-sm text-muted">
+                          {`${mover.asset.symbol} · ${mover.asset.name}`}
+                        </p>
+                        <p className="mt-1 font-outlier text-5xl font-medium leading-none tracking-mono-tight text-ink sm:text-6xl">
+                          <span data-count={moverChange.toFixed(2)} data-count-decimals="2">{moverChange.toFixed(2)}</span>
+                          <span className="ml-[0.06em] text-accent">%</span>
+                        </p>
+                        <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                          {`via ${mover.asset.quotes[0]?.issuer ?? "Aggregated"} · ${mover.asset.quotes.length} ${mover.asset.quotes.length === 1 ? "quote" : "quotes"}`}
+                        </p>
+                        {/* The gauge is spread-specific: on live it is
+                            replaced by the mover's price/volume line. */}
+                        <div className="mt-5">
+                          <p className="micro micro--muted">Live price · 24h volume</p>
+                          <p className="mt-2 font-outlier text-lg font-medium text-ink">
+                            {`${mover.price !== null ? fmtUsd(mover.price) : "—"} · ${fmtCompactUsd(moverVol)}`}
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-outlier text-sm text-muted">
+                          <span className="line-through decoration-bad">{biggest.hi !== null ? fmtUsd(biggest.hi.price) : "—"}</span>
+                          {" at "}
+                          {biggest.hi?.issuer ?? "—"}
+                        </p>
+                        <p className="mt-1 font-outlier text-5xl font-medium leading-none tracking-mono-tight text-ink sm:text-6xl">
+                          <span data-count={biggest.spread.toFixed(2)} data-count-decimals="2">{biggest.spread.toFixed(2)}</span>
+                          <span className="ml-[0.06em] text-accent">%</span>
+                        </p>
+                        <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                          {`${biggest.asset.symbol} · ${biggest.asset.name}, cheapest ${biggest.lo?.issuer ?? "—"} at `}
+                          <span className="font-outlier font-medium text-ink">{biggest.lo !== null ? fmtUsd(biggest.lo.price) : "—"}</span>
+                          {` · ${biggest.asset.quotes.length} issuers`}
+                        </p>
+                        {/* Brineguard gauge (ercankeskinx): where the widest
+                            gap sits on a 0–3% scale. The fill grows on load;
+                            the number above it is the signal, the gauge is
+                            the measurement. */}
+                        <div className="mt-5">
+                          <p className="micro micro--muted">Gap on a 0–3% scale</p>
+                          <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule-2" role="img" aria-label={`Widest gap ${biggest.spread.toFixed(2)} percent on a 0 to 3 percent scale`}>
+                            <div
+                              className="ss-gauge h-1 rounded-full bg-ink"
+                              style={{ "--w": `${Math.min(100, (biggest.spread / 3) * 100).toFixed(0)}%` } as React.CSSProperties}
+                            />
+                          </div>
+                          <div className="mt-1 flex justify-between font-outlier text-[10px] text-muted">
+                            <span>0%</span>
+                            <span>3%</span>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                   <div className="border-t border-rule pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                    <p className="micro micro--muted">Next widest</p>
+                    <p className="micro micro--muted">{isLive ? "Next biggest movers" : "Next widest"}</p>
                     <ul className="mt-3 flex flex-col gap-2">
-                      {ranked.slice(1, 3).map((r) => (
-                        <li key={r.asset.symbol} className="flex items-baseline justify-between gap-3 font-outlier text-sm">
-                          <span className="font-medium text-ink">{r.asset.symbol}</span>
-                          <span className="font-medium text-ink">{r.spread.toFixed(2)}%</span>
-                          <span className="text-muted">via {r.lo.issuer}</span>
-                        </li>
-                      ))}
+                      {isLive
+                        ? movers.slice(1, 3).map((r) => (
+                            <li key={r.asset.symbol} className="flex items-baseline justify-between gap-3 font-outlier text-sm">
+                              <span className="font-medium text-ink">{r.asset.symbol}</span>
+                              <span className="font-medium text-ink">{fmtChange(r.asset.change24h)}</span>
+                              <span className="text-muted">{r.price !== null ? fmtUsd(r.price) : "—"}</span>
+                            </li>
+                          ))
+                        : ranked.slice(1, 3).map((r) => (
+                            <li key={r.asset.symbol} className="flex items-baseline justify-between gap-3 font-outlier text-sm">
+                              <span className="font-medium text-ink">{r.asset.symbol}</span>
+                              <span className="font-medium text-ink">{r.spread.toFixed(2)}%</span>
+                              <span className="text-muted">via {r.lo?.issuer ?? "—"}</span>
+                            </li>
+                          ))}
                     </ul>
                   </div>
                 </div>
               </div>
               <div className="bg-paper-3 p-6 sm:p-8">
-                <p className="micro micro--muted">
-                  {`${biggest.asset.symbol} spread, 14 days`}
-                </p>
-                <div className="mt-4">
-                  <GapChart points={biggest.asset.gapHistory} label="Spread" drawOnScroll />
-                </div>
+                {isLive ? (
+                  <>
+                    <p className="micro micro--muted">
+                      {`${mover.asset.symbol} · 14-day chart`}
+                    </p>
+                    <p className="mt-4 text-sm leading-relaxed text-muted">
+                      {mover.asset.chartNote ?? "The 14-day chart needs the Analyst plan (free for Long Tail builders, claim by 12 Dec)."}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="micro micro--muted">
+                      {`${biggest.asset.symbol} spread, 14 days`}
+                    </p>
+                    <div className="mt-4">
+                      <GapChart points={biggest.asset.gapHistory} label="Spread" drawOnScroll />
+                    </div>
+                  </>
+                )}
               </div>
               {/* Mercury 3: the record panel is a spotlight surface —
                   the cobalt halo follows the pointer across the widest
@@ -234,21 +452,33 @@ export default function Home() {
         {/* The tape — every asset as a reading. A marquee, not a scroll
             strip: the list is duplicated once for a seamless loop, one
             full loop in 40s, linear (scrolltide prompt 04). Pauses on
-            hover and when the tab is hidden. Spreads are ivory here —
-            the tape is information, not the signal. */}
-        <section className="ss-tape overflow-hidden bg-paper-2" aria-label="Spreads by asset">
+            hover and when the tab is hidden. On live: symbol + live
+            price + 24h change (never a spread — spreads are 0 there);
+            on demo: symbol + spread + cheapest issuer. */}
+        <section className="ss-tape overflow-hidden bg-paper-2" aria-label={isLive ? "Live prices by asset" : "Spreads by asset"}>
           <div className="container flex items-center gap-8 py-4">
             <div className="min-w-0 flex-1 overflow-hidden">
               <div className="ss-tape-track font-outlier text-sm">
                 {[0, 1].map((copy) => (
                   <span key={copy} className="flex shrink-0 items-baseline" aria-hidden={copy === 1}>
-                    {ranked.map((r) => (
+                    {(isLive ? byVolume : ranked).map((r) => (
                       <span key={`${copy}-${r.asset.symbol}`} className="flex shrink-0 items-baseline gap-2 pr-8">
                         <span className="font-medium text-ink">{r.asset.symbol}</span>
-                        <span className="font-medium text-ink">
-                          {r.spread.toFixed(2)}%
-                        </span>
-                        <span className="text-muted">via {r.lo.issuer}</span>
+                        {isLive ? (
+                          <>
+                            <span className="font-medium text-ink">
+                              {r.price !== null ? fmtUsd(r.price) : "—"}
+                            </span>
+                            <span className="text-muted">{fmtChange(r.asset.change24h)}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="font-medium text-ink">
+                              {r.spread.toFixed(2)}%
+                            </span>
+                            <span className="text-muted">via {r.lo?.issuer ?? "—"}</span>
+                          </>
+                        )}
                       </span>
                     ))}
                   </span>
@@ -256,6 +486,21 @@ export default function Home() {
               </div>
             </div>
             <span className="flex shrink-0 items-center gap-3">
+              <span className="hidden font-outlier text-xs text-muted md:block">
+                Updated {updatedAt}
+              </span>
+              {/* Refresh re-fetches the snapshot client-side (same
+                  button as the radar's). The snapshot is build-time,
+                  so the time only moves on a new build. */}
+              <button
+                type="button"
+                onClick={() => void load()}
+                disabled={refreshing}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-rule-2 px-3 font-outlier text-xs text-muted hover:text-ink disabled:opacity-60"
+              >
+                <RefreshCw className={`size-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
+                Refresh
+              </button>
               {/* Explicit pause control for the >5s autoplay loop
                   (web-design-guidelines): hover-pause alone is not a
                   control. Delegated in motion.tsx ([data-tape-pause]);
@@ -305,7 +550,9 @@ export default function Home() {
                 <li className="flex flex-col gap-1 py-5 first:pt-0">
                   <p className="font-display text-lg font-medium text-ink">Same stock, different issuer price</p>
                   <p className="mt-1 font-outlier text-sm font-medium text-accent">
-                    {`You overpay ${fmtUsd(tsla.hi.price - tsla.lo.price)} per unit.`}
+                    {isLive
+                      ? "One aggregated price — per-issuer comparison needs the Analyst plan."
+                      : `You overpay ${fmtUsd((biggest.hi?.price ?? 0) - (biggest.lo?.price ?? 0))} per unit.`}
                   </p>
                 </li>
                 <li className="flex flex-col gap-1 py-5">
@@ -398,23 +645,24 @@ export default function Home() {
                     claim by 12 Dec) unlocks tickers and the 14-day chart.
                   </li>
                   <li>
-                    Until a key is added, the site runs on clearly labelled
-                    demo data: six assets, invented sample prices.
+                    {isLive
+                      ? "Live now: prices stream from the CoinGecko Demo key at build time (snapshot), refreshed on every build. Spreads and the 14-day chart need the Analyst plan (free for Long Tail builders, claim by 12 Dec)."
+                      : `Until a key is added, the site runs on clearly labelled demo data: ${data.assets.length} assets, invented sample prices.`}
                   </li>
                 </ul>
               </div>
             </div>
             {/* Pretty (maybeflorent): feature sections as live product
                 UI, not icon cards — the endpoint's actual response shape,
-                with the real demo values for TSLA. Show, then tell. */}
+                with the values for the top asset. Show, then tell. */}
             <div className="overflow-hidden rounded-card bg-paper-2" data-travel="right">
-              <p className="micro micro--muted border-b border-rule px-4 py-3 sm:px-6">GET /rwas/markets?asset=TSLA — what comes back</p>
+              <p className="micro micro--muted border-b border-rule px-4 py-3 sm:px-6">GET /rwas/markets?asset={top.asset.symbol} — what comes back</p>
               <pre className="overflow-x-auto px-4 py-4 font-outlier text-[13px] leading-relaxed text-ink-2 sm:px-6">
 {`{
-  "symbol": "TSLA",
-  "cheapest": { "issuer": "${tsla.lo.issuer}", "price": ${tsla.lo.price} },
-  "dearest": { "issuer": "${tsla.hi.issuer}", "price": ${tsla.hi.price} },
-  "spread": "${tsla.spread.toFixed(2)}%"
+  "symbol": "${top.asset.symbol}",
+  "cheapest": { "issuer": "${top.lo?.issuer ?? "—"}", "price": ${top.lo?.price ?? 0} },
+  "dearest": { "issuer": "${top.hi?.issuer ?? "—"}", "price": ${top.hi?.price ?? 0} },
+  "spread": "${top.spread.toFixed(2)}%"
 }`}
                 {/* Mercury 3: a blinking block caret — the response is
                     live, the terminal is waiting. No text. */}
@@ -424,7 +672,12 @@ export default function Home() {
           </div>
         </section>
 
-        {/* See it work — four live moments, switched, not stacked. */}
+        {/* See it work — four live moments, switched, not stacked.
+            Every moment is generic over the loaded data: the top
+            asset is the highest-volume one, never a hardcoded
+            symbol. On live, spreads read 0% — the moments show
+            live price + 24h change and say so where a spread
+            would have been. */}
         <section id="see-it-work">
           <div className="container ss-section flex flex-col gap-8">
             <div className="flex flex-col gap-4" data-reveal>
@@ -469,10 +722,12 @@ export default function Home() {
                   <p className="flex items-center gap-2 text-sm font-medium text-ink">
                     <Table2 className="size-4 text-muted" aria-hidden="true" /> Tokenized assets by issuer
                   </p>
-                  <p className="hidden font-outlier text-xs text-muted sm:block">6 assets</p>
+                  <p className="hidden font-outlier text-xs text-muted sm:block">
+                    {rows.length > top6.length ? `Top ${top6.length} of ${rows.length} assets` : `${rows.length} assets`}
+                  </p>
                 </div>
                 <ul className="divide-y divide-rule bg-paper-2">
-                  {ranked.map((r, i) => (
+                  {top6.map((r, i) => (
                     <li key={r.asset.symbol}>
                       <Link href="/stocksplit" className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 hover:bg-paper-3 sm:px-6">
                         <span className="flex min-w-0 items-baseline gap-2">
@@ -480,9 +735,13 @@ export default function Home() {
                           <span className="truncate text-sm text-muted">{r.asset.name}</span>
                         </span>
                         <span className="flex shrink-0 items-baseline gap-3">
-                          <span className="hidden font-outlier text-sm text-muted sm:inline">{fmtUsd(r.lo.price)} via {r.lo.issuer}</span>
+                          {isLive ? (
+                            <span className="hidden font-outlier text-sm text-muted sm:inline">{r.price !== null ? fmtUsd(r.price) : "—"}</span>
+                          ) : (
+                            <span className="hidden font-outlier text-sm text-muted sm:inline">{r.lo !== null ? `${fmtUsd(r.lo.price)} via ${r.lo.issuer}` : "—"}</span>
+                          )}
                           <span className={`font-outlier text-sm font-medium ${i === 0 ? "text-accent" : "text-ink"}`}>
-                            {r.spread.toFixed(2)}%
+                            {isLive ? fmtChange(r.asset.change24h) : `${r.spread.toFixed(2)}%`}
                           </span>
                         </span>
                       </Link>
@@ -496,21 +755,28 @@ export default function Home() {
             {moment === "Issuers" && (
               <div className="ss-lift ss-spot overflow-hidden rounded-card bg-paper-2" data-reveal data-spot>
                 <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 py-3 sm:px-6">
-                  <p className="text-sm font-medium text-ink">{`AAPL: every issuer's version, side by side`}</p>
-                  <p className="hidden font-outlier text-xs text-muted sm:block">3 issuers</p>
+                  <p className="text-sm font-medium text-ink">
+                    {isLive
+                      ? `${top.asset.symbol} · aggregated live price`
+                      : `${top.asset.symbol}: every issuer's version, side by side`}
+                  </p>
+                  <p className="hidden font-outlier text-xs text-muted sm:block">
+                    {isLive
+                      ? `${top.asset.quotes.length} ${top.asset.quotes.length === 1 ? "quote" : "quotes"}`
+                      : `${top.asset.quotes.length} issuers`}
+                  </p>
                 </div>
                 <ul className="flex flex-col gap-px bg-rule">
-                  {[...aapl.asset.quotes]
+                  {[...top.asset.quotes]
                     .sort((x, y) => x.price - y.price)
                     .map((q) => {
-                      const over = ((q.price - aapl.lo.price) / aapl.lo.price) * 100;
-                      const isLo = q.price === aapl.lo.price;
-                      const isHi = q.price === aapl.hi.price;
+                      const over = top.lo !== null && top.lo.price > 0 ? ((q.price - top.lo.price) / top.lo.price) * 100 : 0;
+                      const isLo = top.lo !== null && q.price === top.lo.price;
                       return (
                         <li
                           key={q.issuer}
                           className={`flex items-center justify-between gap-3 px-4 py-3 sm:px-6 ${
-                            isLo ? "bg-paper-3" : isHi ? "bg-paper-2" : "bg-paper-2"
+                            isLo ? "bg-paper-3" : "bg-paper-2"
                           }`}
                         >
                           <span className="flex min-w-0 flex-col">
@@ -520,7 +786,7 @@ export default function Home() {
                           <span className="shrink-0 text-right">
                             <span className="block font-outlier text-sm font-medium text-ink">{fmtUsd(q.price)}</span>
                             <span className={`block text-xs ${isLo ? "text-ink" : "text-muted"}`}>
-                              {isLo ? "cheapest" : `+${over.toFixed(2)}% vs cheapest`}
+                              {isLive ? "aggregated price" : isLo ? "cheapest" : `+${over.toFixed(2)}% vs cheapest`}
                             </span>
                           </span>
                         </li>
@@ -528,9 +794,15 @@ export default function Home() {
                     })}
                 </ul>
                 <p className="border-t border-rule bg-paper-2 px-4 py-3 text-sm leading-relaxed text-ink-2 sm:px-6">
-                  {`Best buy: ${aapl.lo.issuer} at ${fmtUsd(aapl.lo.price)}. You would save `}
-                  <span className="font-outlier font-medium text-ink">{fmtUsd(savePerUnit)}</span>
-                  {` per unit vs ${aapl.hi.issuer}.`}
+                  {isLive ? (
+                    "Per-issuer comparison needs the Analyst plan — this is the aggregated price for now."
+                  ) : (
+                    <>
+                      {`Best buy: ${top.lo?.issuer ?? "—"} at ${top.lo !== null ? fmtUsd(top.lo.price) : "—"}. You would save `}
+                      <span className="font-outlier font-medium text-ink">{fmtUsd(savePerUnit)}</span>
+                      {` per unit vs ${top.hi?.issuer ?? "—"}.`}
+                    </>
+                  )}
                 </p>
                 <span data-spot-glow aria-hidden="true" />
               </div>
@@ -539,14 +811,22 @@ export default function Home() {
             {moment === "Trace" && (
               <div className="ss-lift ss-spot rounded-card bg-paper-2 p-6 sm:p-8" data-reveal data-spot>
                 <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                  <ChartLine className="size-4 text-muted" aria-hidden="true" /> {`${tsla.asset.symbol} spread, 14 days`}
+                  <ChartLine className="size-4 text-muted" aria-hidden="true" /> {isLive ? `${top.asset.symbol} · 14-day chart` : `${top.asset.symbol} spread, 14 days`}
                 </p>
-                <div className="mt-4">
-                  <GapChart points={tsla.asset.gapHistory} label="Spread" thresholdPct={2} />
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  The dashed line is the 2% alert threshold.
-                </p>
+                {isLive ? (
+                  <p className="mt-4 text-sm leading-relaxed text-muted">
+                    {top.asset.chartNote ?? "The 14-day chart needs the Analyst plan (free for Long Tail builders, claim by 12 Dec)."}
+                  </p>
+                ) : (
+                  <>
+                    <div className="mt-4">
+                      <GapChart points={top.asset.gapHistory} label="Spread" thresholdPct={2} />
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                      The dashed line is the 2% alert threshold.
+                    </p>
+                  </>
+                )}
                 <span data-spot-glow aria-hidden="true" />
               </div>
             )}
@@ -554,13 +834,13 @@ export default function Home() {
             {moment === "Alerts" && (
               <div className="ss-lift ss-spot rounded-card bg-paper-2 p-6 sm:p-8" data-reveal data-spot>
                 <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                  <Bell className="ss-bell-ring size-4 text-muted" aria-hidden="true" /> Watch {tsla.asset.symbol}
+                  <Bell className="ss-bell-ring size-4 text-muted" aria-hidden="true" /> Watch {top.asset.symbol}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-2">
                   {`Alert me when the spread hits `}
                   <span className="font-outlier font-medium text-ink">{alertThreshold}%</span>
                   {`. Right now it is `}
-                  <span className="font-outlier font-medium text-accent">{tsla.spread.toFixed(2)}%</span>
+                  <span className="font-outlier font-medium text-accent">{top.spread.toFixed(2)}%</span>
                   {alertFiring
                     ? ". Past the line, so this alert would be firing."
                     : ". Just under the line."}
@@ -583,7 +863,7 @@ export default function Home() {
                 </div>
                 {alertFiring && (
                   <p className="mt-4 rounded-card bg-accent px-4 py-3 text-sm font-medium text-accent-ink">
-                    {`${tsla.asset.symbol} misprice alert firing: spread ${tsla.spread.toFixed(2)}% is at or above your ${alertThreshold}% threshold.`}
+                    {`${top.asset.symbol} misprice alert firing: spread ${top.spread.toFixed(2)}% is at or above your ${alertThreshold}% threshold.`}
                   </p>
                 )}
                 <span data-spot-glow aria-hidden="true" />
@@ -605,23 +885,43 @@ export default function Home() {
               </p>
             </div>
             <div className="rounded-card bg-paper-2 p-6 sm:p-8" data-travel="left">
-              <p className="micro micro--muted">AAPL, one unit</p>
-              <p className="mt-5 font-outlier text-sm text-muted">
-                <span className="line-through decoration-bad">{fmtUsd(aapl.hi.price)}</span>
-                {" at "}
-                {aapl.hi.issuer}
-                {", the most expensive issuer"}
-              </p>
-              <p className="mt-1 font-outlier text-5xl font-medium leading-none tracking-mono-tight text-ink sm:text-6xl">
-                <span data-count={aapl.lo.price.toFixed(2)} data-count-decimals="2" data-count-prefix="$">{fmtUsd(aapl.lo.price)}</span>
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-ink-2">
-                {`at ${aapl.lo.issuer}. You save `}
-                <span className="font-outlier font-medium text-ink">{fmtUsd(savePerUnit)}</span>
-                {" per unit on the same share."}
-              </p>
+              <p className="micro micro--muted">{top.asset.symbol}, one unit</p>
+              {isLive ? (
+                <>
+                  <p className="mt-5 font-outlier text-sm text-muted">
+                    Live price, aggregated across issuers
+                  </p>
+                  <p className="mt-1 font-outlier text-5xl font-medium leading-none tracking-mono-tight text-ink sm:text-6xl">
+                    <span data-count={(top.price ?? 0).toFixed(2)} data-count-decimals="2" data-count-prefix="$">{top.price !== null ? fmtUsd(top.price) : "—"}</span>
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                    {`at ${top.asset.quotes[0]?.issuer ?? "Aggregated"}. You save `}
+                    <span className="font-outlier font-medium text-ink">{fmtUsd(0)}</span>
+                    {" per unit — per-issuer prices need the Analyst plan."}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-5 font-outlier text-sm text-muted">
+                    <span className="line-through decoration-bad">{top.hi !== null ? fmtUsd(top.hi.price) : "—"}</span>
+                    {" at "}
+                    {top.hi?.issuer ?? "—"}
+                    {", the most expensive issuer"}
+                  </p>
+                  <p className="mt-1 font-outlier text-5xl font-medium leading-none tracking-mono-tight text-ink sm:text-6xl">
+                    <span data-count={(top.lo?.price ?? 0).toFixed(2)} data-count-decimals="2" data-count-prefix="$">{top.lo !== null ? fmtUsd(top.lo.price) : "—"}</span>
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                    {`at ${top.lo?.issuer ?? "—"}. You save `}
+                    <span className="font-outlier font-medium text-ink">{fmtUsd(savePerUnit)}</span>
+                    {" per unit on the same share."}
+                  </p>
+                </>
+              )}
               <p className="mt-5 border-t border-rule pt-4 font-outlier text-xs leading-relaxed text-muted">
-                {`Record: ${aapl.asset.symbol} · ${aapl.lo.issuer} vs ${aapl.hi.issuer} · Demo data, sample prices, not live · Data by CoinGecko API`}
+                {isLive
+                  ? `Record: ${top.asset.symbol} · ${top.asset.quotes[0]?.issuer ?? "Aggregated"} · Live prices · CoinGecko · Data by CoinGecko API`
+                  : `Record: ${top.asset.symbol} · ${top.lo?.issuer ?? "—"} vs ${top.hi?.issuer ?? "—"} · Demo data, sample prices, not live · Data by CoinGecko API`}
               </p>
             </div>
           </div>
@@ -638,7 +938,7 @@ export default function Home() {
                   </p>
                   <h2>The gap board</h2>
                   <p className="text-base leading-relaxed text-ink-2">
-                    Ranked by spread, widest first.
+                    {isLive ? "Ranked by 24h move, biggest first." : "Ranked by spread, widest first."}
                   </p>
                 </div>
                 <div>
@@ -652,7 +952,7 @@ export default function Home() {
                 </div>
               </div>
               <ol className="flex flex-col bg-paper-2">
-                {ranked.map((r, i) => (
+                {board.map((r, i) => (
                   <li key={r.asset.symbol}>
                     <Link href="/stocksplit" className="flex min-h-11 items-center justify-between gap-3 border-b border-rule px-4 py-3 last:border-b-0 hover:bg-paper-3 sm:px-6">
                       <span className="flex min-w-0 items-baseline gap-3">
@@ -661,7 +961,7 @@ export default function Home() {
                         <span className="truncate text-sm text-muted">{r.asset.name}</span>
                       </span>
                       <span className={`shrink-0 font-outlier text-sm font-medium ${i === 0 ? "text-accent" : "text-ink"}`}>
-                        {r.spread.toFixed(2)}%
+                        {isLive ? fmtChange(r.asset.change24h) : `${r.spread.toFixed(2)}%`}
                       </span>
                     </Link>
                   </li>

@@ -414,7 +414,14 @@ export function Motion() {
         // with no lag; the 300ms CSS opacity transition is the only
         // smoothing, on entry/exit.
         const wireSpotlight = (root: ParentNode = document) => {
-          root.querySelectorAll<HTMLElement>("[data-spot]:not([data-wired])").forEach((el) => {
+          // scan() is fed added nodes by the MutationObserver, and
+          // querySelectorAll never matches the root itself — a card
+          // inserted on its own (the radar's data swap) would never
+          // get its glow. Include the root when it IS a spot surface.
+          const spots: HTMLElement[] = [];
+          if (root instanceof HTMLElement && root.matches("[data-spot]:not([data-wired])")) spots.push(root);
+          spots.push(...root.querySelectorAll<HTMLElement>("[data-spot]:not([data-wired])"));
+          spots.forEach((el) => {
             el.dataset.wired = "1";
             const glow = el.querySelector<HTMLElement>("[data-spot-glow]");
             if (!glow) return;
@@ -696,6 +703,56 @@ export function Motion() {
             track.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
           };
           gsap.ticker.add(tick);
+        };
+
+        // Ambient background layer (2026-12-02, Maxwell's explicit
+        // ask — background movement across the whole site). Two
+        // motions on the one [data-ambient-drift] SVG, both GSAP-owned
+        // so they compose instead of fighting (GSAP tracks x and
+        // yPercent as separate transform components):
+        //   (1) ticker drift: slow x sine, ±40px on a ~24s cycle,
+        //       pure math on the ticker's time param — same pattern
+        //       as wireTape's tick, no layout reads, nothing measured
+        //       per frame;
+        //   (2) scroll drift: yPercent ±4 across the whole page
+        //       (ScrollTrigger scrub, trigger document.body — the
+        //       element is fixed, so its own viewport transit is
+        //       meaningless; same fromTo/scrub pattern as
+        //       wireParallax, different trigger).
+        // The CSS ss-ambient-drift animation is the no-JS fallback:
+        // it is switched off here (animation:none, same as wireTape)
+        // the moment GSAP takes over, so CSS never overrides the
+        // GSAP-written transform. The dots and grain are CSS-only —
+        // GSAP never touches them.
+        // Reduced-motion guard, explicit: do not start the ticker
+        // when reduced motion is on. (The early return at the top of
+        // this effect already skips ALL GSAP wiring under reduced
+        // motion, so this is belt-and-braces — stated, not relied on.)
+        const wireAmbient = () => {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const el = document.querySelector<HTMLElement>("[data-ambient-drift]:not([data-wired])");
+          if (!el) return;
+          el.dataset.wired = "1";
+          el.style.animation = "none";
+          const tick = (time: number) => {
+            gsap.set(el, { x: Math.sin((time / 24) * Math.PI * 2) * 40 });
+          };
+          gsap.ticker.add(tick);
+          extraCleanups.push(() => gsap.ticker.remove(tick));
+          gsap.fromTo(
+            el,
+            { yPercent: -4 },
+            {
+              yPercent: 4,
+              ease: "none",
+              scrollTrigger: {
+                trigger: document.body,
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 0.5,
+              },
+            },
+          );
         };
 
         // Magic UI text-reveal recipe, in GSAP: the story line lights
@@ -1133,8 +1190,26 @@ export function Motion() {
                 wired += 1;
               }
             });
+          // Late stagger items: the radar renders its cards only
+          // after the fetch resolves, into a group scan saw empty.
+          // When an added node IS an item, wire its group now —
+          // otherwise the entrance + entering flag never run for
+          // live data. Guarded to once per group; the observer
+          // fires after the commit, so batch siblings are in-DOM.
+          if (root instanceof HTMLElement && root.matches("[data-stagger-item]")) {
+            const g = root.closest<HTMLElement>("[data-stagger-group]:not([data-wired])");
+            if (g) {
+              g.dataset.wired = "1";
+              wireStaggerGroup(g);
+              wired += 1;
+            }
+          }
           if (root.querySelector?.(".ss-tape-track:not([data-wired])")) {
             wireTape();
+            wired += 1;
+          }
+          if (root.querySelector?.("[data-ambient-drift]:not([data-wired])")) {
+            wireAmbient();
             wired += 1;
           }
           if (root.querySelector?.("[data-text-reveal]:not([data-wired])")) {
@@ -1153,7 +1228,10 @@ export function Motion() {
             wireParallax(root);
             wired += 1;
           }
-          if (root.querySelector?.("[data-spot]:not([data-wired])")) {
+          if (
+            (root instanceof HTMLElement && root.matches("[data-spot]:not([data-wired])")) ||
+            root.querySelector?.("[data-spot]:not([data-wired])")
+          ) {
             wireSpotlight(root);
             wired += 1;
           }
@@ -1168,6 +1246,7 @@ export function Motion() {
         scan();
         wireThread();
         wireTape();
+        wireAmbient();
         wireTextReveal();
         wireHighlighter();
         wireTravel();

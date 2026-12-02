@@ -21,16 +21,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Drawer } from "vaul";
+import { Command } from "cmdk";
 import {
+  ArrowDownRight,
   ArrowLeft,
+  ArrowUpRight,
   Bell,
   BellRing,
   ChartLine,
   Eye,
   EyeOff,
   RefreshCw,
+  Scale,
   Search,
   Star,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,6 +64,11 @@ import {
   type StockSplitData,
 } from "@/lib/stocksplit";
 import { loadWatchlist, saveWatchlist, type WatchItem } from "@/lib/watchlist";
+import {
+  loadAlertHistory,
+  recordAlertFiring,
+  type AlertHistoryEntry,
+} from "@/lib/alert-history";
 
 // Base path under GitHub Pages (/stocksplit); empty on a root deploy.
 // NEXT_PUBLIC_BASE_PATH is set to /stocksplit by the Pages deploy workflow.
@@ -72,6 +82,16 @@ const ALL_TYPES: AssetType[] = ["Stock", "ETF", "Commodity", "Pre-IPO"];
 // the demo data enters through). The toggle renders only when the page
 // was loaded with a ?data= param — it never ships to a plain visit.
 type DataMode = "demo" | "worst" | "empty" | "one";
+
+// Sort for the radar list: volume keeps the fetched order (the
+// default); spread is widest first; 24h change is gainers first
+// with undefined last (never treated as 0).
+type SortMode = "volume" | "spread" | "change";
+const SORT_OPTIONS: { id: SortMode; label: string }[] = [
+  { id: "volume", label: "Volume" },
+  { id: "spread", label: "Spread" },
+  { id: "change", label: "24h change" },
+];
 const FIXTURES: Record<Exclude<DataMode, "demo">, StockSplitData> = {
   worst: WORST_CASE_DATA,
   empty: EMPTY_DATA,
@@ -91,6 +111,77 @@ async function fetchData(url: string): Promise<StockSplitData | null> {
   } catch {
     return null;
   }
+}
+
+// 24h change — Mercury has NO green/red: up is ivory text with an
+// up arrow, down is muted text with a down arrow, and the figure
+// pulses once (scale/opacity, 0.6s) when its value changes. The
+// pulse + arrow + ivory/muted IS the signal.
+function Change24h({ value }: { value: number | undefined }) {
+  if (value === undefined) {
+    return <span className="font-outlier text-muted">—</span>;
+  }
+  const up = value >= 0;
+  const Icon = up ? ArrowUpRight : ArrowDownRight;
+  return (
+    <span
+      key={value}
+      className={`ss-mover-pulse inline-flex items-center gap-0.5 font-outlier font-medium ${up ? "text-ink" : "text-muted"}`}
+      aria-label={`24 hour change ${up ? "+" : ""}${value.toFixed(2)} percent`}
+    >
+      <Icon className="size-4 shrink-0" aria-hidden="true" />
+      {`${up ? "+" : ""}${value.toFixed(2)}%`}
+    </span>
+  );
+}
+
+// Best-buy calculator — pure UI math on the quotes: units =
+// amount / cheapest price; saved = units × (dearest − cheapest).
+// One aggregated quote (the Demo key) means no spread to save on,
+// so it honestly shows $0.00 saved and says why.
+function BestBuyCalculator({ asset }: { asset: RwaAsset }) {
+  const [amount, setAmount] = useState("1000");
+  const lo = cheapest(asset.quotes);
+  const hi = dearest(asset.quotes);
+  const parsed = parseFloat(amount);
+  const valid = Number.isFinite(parsed) && parsed >= 1;
+  const units = valid ? parsed / lo.price : 0;
+  const saved = valid ? units * (hi.price - lo.price) : 0;
+  const singleQuote = asset.quotes.length < 2;
+  return (
+    <div className="flex flex-col gap-2 rounded-card bg-paper-2 px-4 py-3">
+      <label className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+        <span>Buy</span>
+        <span className="flex items-center rounded-pill border border-rule bg-paper-3">
+          <span className="pl-3 font-outlier text-base text-muted" aria-hidden="true">$</span>
+          <Input
+            type="number"
+            min={1}
+            step={1}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            aria-label="Amount in dollars"
+            className="h-11 w-28 border-0 bg-transparent font-outlier text-base text-ink"
+          />
+        </span>
+        <span>worth</span>
+      </label>
+      {valid ? (
+        <p className="text-sm leading-relaxed text-ink-2">
+          {`You'd save `}
+          <span className="font-outlier font-medium text-ink">{fmtUsd(saved)}</span>
+          {` on ${fmtUsd(parsed)} (${units.toLocaleString("en-US", { maximumFractionDigits: 2 })} units)`}
+        </p>
+      ) : (
+        <p className="text-sm text-muted">Enter $1 or more.</p>
+      )}
+      {singleQuote && (
+        <p className="text-sm leading-relaxed text-muted">
+          Per-issuer prices need the Analyst plan — with one aggregated quote there is no spread to save on.
+        </p>
+      )}
+    </div>
+  );
 }
 
 // Asset detail — issuer comparison + gap chart + watch controls.
@@ -259,6 +350,7 @@ function AssetDetail({
               <span className="font-outlier font-medium text-ink">{fmtUsd(dearest(asset.quotes).price - cheapest(asset.quotes).price)}</span>
               {` per unit vs the most expensive issuer (${dearest(asset.quotes).issuer}).`}
             </p>
+            <BestBuyCalculator asset={asset} />
           </CardContent>
           <span data-spot-glow aria-hidden="true" />
         </Card>
@@ -308,6 +400,10 @@ export default function StockSplitApp() {
   // as a native sheet instead of pushing the list down; on desktop
   // the inline panel stays. The sheet opens only below lg.
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>("volume");
+  const [cmdKOpen, setCmdKOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [alertHistory, setAlertHistory] = useState<AlertHistoryEntry[]>([]);
 
   // Break-ui data mode (dev-only): the active fixture, the fetched
   // data kept aside so switching back to Demo restores it, and the
@@ -416,6 +512,7 @@ export default function StockSplitApp() {
 
   useEffect(() => {
     setWatchlist(loadWatchlist());
+    setAlertHistory(loadAlertHistory());
     // The toggle's visibility is set here (client-only) so the first
     // render matches the server's (see the showDataToggle note above).
     setShowDataToggle(new URLSearchParams(window.location.search).has("data"));
@@ -426,6 +523,18 @@ export default function StockSplitApp() {
     if (mode === "worst" || mode === "empty" || mode === "one") applyMode(mode);
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ⌘K / Ctrl+K opens the quick search from anywhere on the radar.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdKOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const selected = useMemo(
@@ -457,14 +566,24 @@ export default function StockSplitApp() {
 
   const filtered = useMemo(() => {
     if (!data) return [];
-    return data.assets.filter((a) => {
+    const list = data.assets.filter((a) => {
       const q = query.trim().toLowerCase();
       const matchesQ =
         !q || a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
       const matchesT = typeFilter === "All" || a.type === typeFilter;
       return matchesQ && matchesT;
     });
-  }, [data, query, typeFilter]);
+    if (sortMode === "spread") {
+      return [...list].sort((a, b) => spreadPct(b.quotes) - spreadPct(a.quotes));
+    }
+    if (sortMode === "change") {
+      // Gainers first; undefined sorts last, never as 0.
+      return [...list].sort(
+        (a, b) => (b.change24h ?? -Infinity) - (a.change24h ?? -Infinity),
+      );
+    }
+    return list;
+  }, [data, query, typeFilter, sortMode]);
 
   // "Pre-IPO" only exists as a filter when an asset of that type exists —
   // the demo set has none, so showing the pill promises a list that is empty.
@@ -514,6 +633,62 @@ export default function StockSplitApp() {
       .map(({ watch, asset }) => ({ asset, threshold: watch.thresholdPct, spread: spreadPct(asset.quotes) }));
   }, [data, watchlist]);
 
+  // Record a real firing in the alert history (dedupe + cap live in
+  // the lib — the same asset+threshold within 24h records once).
+  function recordFiring(asset: RwaAsset, thresholdPct: number, spread: number) {
+    const next = recordAlertFiring({
+      assetId: asset.id,
+      symbol: asset.symbol,
+      thresholdPct,
+      spread,
+    });
+    if (next) setAlertHistory(next);
+  }
+
+  // Transition detection: compare the current firing set against the
+  // previous render's set and record newly-firing watched assets. The
+  // first run only seeds the set — assets already firing at load are
+  // not "newly" firing.
+  const firingPrevRef = useRef<Map<string, { asset: RwaAsset; threshold: number; spread: number }> | null>(null);
+  useEffect(() => {
+    const current = new Map(
+      alerts.map((a) => [`${a.asset.id}:${a.threshold}`, a] as const),
+    );
+    if (firingPrevRef.current === null) {
+      firingPrevRef.current = current;
+      return;
+    }
+    for (const [key, a] of current) {
+      if (!firingPrevRef.current.has(key)) {
+        recordFiring(a.asset, a.threshold, a.spread);
+      }
+    }
+    firingPrevRef.current = current;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alerts]);
+
+  function toggleCompare(assetId: string) {
+    setCompareIds((prev) => {
+      if (prev.includes(assetId)) return prev.filter((id) => id !== assetId);
+      if (prev.length >= 3) {
+        toast("Compare holds 3 assets", {
+          id: "compare-full",
+          description: "Remove one to add another.",
+        });
+        return prev;
+      }
+      return [...prev, assetId];
+    });
+  }
+
+  const compareAssets = useMemo(
+    () =>
+      compareIds
+        .map((id) => data?.assets.find((a) => a.id === id))
+        .filter((a): a is RwaAsset => Boolean(a)),
+    [compareIds, data],
+  );
+
   function toggleWatch(assetId: string) {
     const asset = data?.assets.find((a) => a.id === assetId);
     const watching = watchlist.some((w) => w.assetId === assetId);
@@ -557,6 +732,7 @@ export default function StockSplitApp() {
     // asset gets a toast with a View action (opens the asset — the
     // sheet on a phone, the inline panel on desktop).
     if (asset && prev && !wasFiring && nowFiring) {
+      recordFiring(asset, clamped, spreadPct(asset.quotes));
       toast(`${asset.symbol} just crossed your threshold`, {
         id: `fire-${assetId}`,
         description: `Gap ${spreadPct(asset.quotes).toFixed(2)}% vs ${clamped}%.`,
@@ -570,6 +746,9 @@ export default function StockSplitApp() {
 
   return (
     <div className="dark ss-dark min-h-screen bg-paper font-sans text-ink">
+      {/* Mover pulse: a brief scale/opacity pulse on the 24h figure
+          when its value changes (keyed remount in Change24h). */}
+      <style>{`@keyframes ss-mover-pulse { from { transform: scale(1.12); opacity: 0.4; } to { transform: scale(1); opacity: 1; } } .ss-mover-pulse { animation: ss-mover-pulse 0.6s ease-out; }`}</style>
       {/* Same masthead as the landing page — wordmark, no rules. */}
       <header className="sticky top-0 z-20 bg-paper">
         <div className="container flex items-center justify-between gap-3 py-4">
@@ -582,6 +761,12 @@ export default function StockSplitApp() {
               className="hidden min-h-11 items-center px-2 text-sm font-medium text-muted hover:text-ink sm:flex"
             >
               Home
+            </Link>
+            <Link
+              href="/issuers"
+              className="hidden min-h-11 items-center px-2 text-sm font-medium text-muted hover:text-ink sm:flex"
+            >
+              Issuers
             </Link>
             <span className="hidden rounded-[4px] bg-paper-3 px-2 py-1 text-xs font-medium text-muted md:block">
               Radar
@@ -618,7 +803,7 @@ export default function StockSplitApp() {
               </span>
             )}
             <span className="rounded-[2px] border border-rule px-2 py-1 text-xs font-medium text-muted">
-              CoinGecko Long Tail, Analytics and Trading
+              CoinGecko Long Tail, Analytics
             </span>
           </div>
           {data && <p className="text-sm text-muted">{data.sourceNote}</p>}
@@ -748,10 +933,63 @@ export default function StockSplitApp() {
           </section>
         )}
 
+        {/* Alert history — every real firing, newest first. Never
+            seeded: an empty list says so in one line. */}
+        {data && (
+          <section className="rounded-card bg-paper-2 p-6 sm:p-8" aria-label="Alert history" data-travel="left">
+            <p className="micro micro--muted">Alert history</p>
+            {alertHistory.length === 0 ? (
+              <p className="mt-4 text-sm leading-relaxed text-muted">
+                No alerts have fired yet — watch an asset and set a threshold.
+              </p>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-2">
+                {alertHistory.map((h) => {
+                  const asset = data.assets.find((a) => a.id === h.assetId);
+                  const fired = new Date(h.firedAt);
+                  const today = new Date();
+                  const isToday = fired.toDateString() === today.toDateString();
+                  const time = fired.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                  const when = isToday
+                    ? `fired ${time}`
+                    : `fired ${fired.toLocaleDateString([], { month: "short", day: "numeric" })} ${time}`;
+                  return (
+                    <li key={h.id}>
+                      <button
+                        onClick={() => asset && openAsset(asset)}
+                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-[4px] bg-paper-3 px-4 py-2 text-left text-sm hover:bg-paper-2"
+                      >
+                        <span>
+                          <strong>{h.symbol}</strong>
+                          {` · spread ${h.spread.toFixed(2)}% vs ${h.thresholdPct}%`}
+                        </span>
+                        <span className="shrink-0 font-outlier text-muted">{when}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
+
         {/* Filters — search full-width, pills scroll horizontally on phones.
             Chips show selection by lift, never by cobalt (Mercury: the
             accent is the primary action only). */}
         <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => setCmdKOpen(true)}
+            data-magnetic
+            data-magnetic-strength="4"
+            className="flex h-12 min-h-12 w-full items-center justify-between gap-3 rounded-pill border border-rule bg-paper-2 px-4 text-left text-base text-muted hover:bg-paper-3 hover:text-ink"
+            aria-label="Search assets, Command K"
+          >
+            <span className="flex items-center gap-2">
+              <Search className="size-4" aria-hidden="true" /> Search…
+            </span>
+            <kbd className="rounded-[4px] bg-paper-3 px-2 py-1 font-outlier text-xs text-muted">⌘K</kbd>
+          </button>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <Input
@@ -784,7 +1022,83 @@ export default function StockSplitApp() {
               </Button>
             ))}
           </div>
+          <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Sort assets">
+            {SORT_OPTIONS.map((s) => (
+              <Button
+                key={s.id}
+                size="lg"
+                variant="outline"
+                onClick={() => setSortMode(s.id)}
+                aria-pressed={sortMode === s.id}
+                className={`h-11 shrink-0 rounded-pill px-4 ${sortMode === s.id ? "border-rule-2 bg-paper-2 text-ink" : "border-rule-2 bg-transparent text-muted hover:bg-paper-2 hover:text-ink"}`}
+              >
+                {s.label}
+              </Button>
+            ))}
+          </div>
         </div>
+
+        {/* Compare tray — up to 3 assets side by side; appears once
+            one is picked. Tap a card to open its detail. */}
+        {compareAssets.length > 0 && (
+          <section className="rounded-card bg-paper-2 p-6 sm:p-8" aria-label="Compare assets" data-travel="right">
+            <div className="flex items-center justify-between gap-3">
+              <p className="micro micro--muted">{`Compare · ${compareAssets.length}/3`}</p>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => setCompareIds([])}
+                className="h-11 rounded-pill border-rule-2 bg-transparent px-4 text-muted hover:bg-paper-3 hover:text-ink"
+              >
+                Clear all
+              </Button>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3" data-stagger-group>
+              {compareAssets.map((a) => (
+                <article
+                  key={a.id}
+                  data-stagger-item
+                  onClick={() => openAsset(a)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open ${a.symbol} detail`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openAsset(a);
+                    }
+                  }}
+                  className="ss-spot cursor-pointer rounded-card bg-paper-3 p-4"
+                  data-spot
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-outlier text-base font-medium">{a.symbol}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted">{a.name}</p>
+                    </div>
+                    <button
+                      aria-label={`Remove ${a.symbol} from compare`}
+                      onClick={(e) => { e.stopPropagation(); toggleCompare(a.id); }}
+                      data-magnetic
+                      data-magnetic-strength="4"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-[4px] text-muted hover:bg-paper-2 hover:text-ink"
+                    >
+                      <X className="size-5" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <dl className="mt-3 flex flex-col gap-1.5 text-sm">
+                    <div className="flex justify-between gap-2"><dt className="text-muted">Price</dt><dd className="font-outlier">{a.quotes.length > 0 ? fmtUsd(cheapest(a.quotes).price) : "—"}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-muted">Spread</dt><dd className="font-outlier font-medium">{spreadPct(a.quotes).toFixed(2)}%</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-muted">24h</dt><dd><Change24h value={a.change24h} /></dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-muted">24h volume</dt><dd className="font-outlier">{fmtCompactUsd(totalVolume24h(a))}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-muted">Issuers</dt><dd className="font-outlier">{a.quotes.length}</dd></div>
+                  </dl>
+                  <span data-spot-glow aria-hidden="true" />
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Assets — stacked cards on phones, ledger table on desktop.
             Cards enter in a staggered wave (motion.tsx). Selected is
@@ -826,6 +1140,16 @@ export default function StockSplitApp() {
                     <p className="font-outlier text-lg font-medium leading-tight">{a.symbol}</p>
                     <p className="mt-1 truncate text-sm text-muted" data-stagger-support>{`${a.name} · ${a.type}`}</p>
                   </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    aria-label={compareIds.includes(a.id) ? `Remove ${a.symbol} from compare` : `Compare ${a.symbol}`}
+                    aria-pressed={compareIds.includes(a.id)}
+                    onClick={(e) => { e.stopPropagation(); toggleCompare(a.id); }}
+                    data-magnetic data-magnetic-strength="4" data-magnetic-press="0.94"
+                    className={`flex size-11 items-center justify-center rounded-[4px] ${compareIds.includes(a.id) ? "bg-paper-3 text-ink" : "bg-paper-3 text-muted active:bg-paper-2"}`}
+                  >
+                    <Scale className="size-5" aria-hidden="true" />
+                  </button>
                   <button
                     aria-label={watched ? `Unwatch ${a.symbol}` : `Watch ${a.symbol}`}
                     onClick={(e) => { e.stopPropagation(); toggleWatch(a.id); }}
@@ -834,6 +1158,7 @@ export default function StockSplitApp() {
                   >
                     <Star className={`size-5 ${watched ? "fill-accent text-accent" : "text-muted"}`} aria-hidden="true" />
                   </button>
+                  </div>
                 </div>
                 {lo && hi ? (
                   <>
@@ -852,6 +1177,10 @@ export default function StockSplitApp() {
                         <p className="micro micro--muted">Spread</p>
                         <p className="mt-1 font-outlier text-xl font-medium tracking-mono-tight text-ink">{spread.toFixed(2)}%</p>
                         <p className="mt-1 text-xs text-muted">{`${a.quotes.length} issuer${a.quotes.length === 1 ? "" : "s"}`}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="micro micro--muted">24h</p>
+                        <p className="mt-1 text-base"><Change24h value={a.change24h} /></p>
                       </div>
                     </div>
                     <p className="mt-3 font-outlier text-xs text-muted">{`24h vol ${fmtCompactUsd(totalVolume24h(a))} · tokenized ${fmtCompactUsd(totalTokenized(a))}`}</p>
@@ -891,9 +1220,11 @@ export default function StockSplitApp() {
                   <th className="micro micro--muted px-3 py-3">Cheapest</th>
                   <th className="micro micro--muted px-3 py-3">Most expensive</th>
                   <th className="micro micro--muted px-3 py-3">Spread</th>
+                  <th className="micro micro--muted px-3 py-3">24h</th>
                   <th className="micro micro--muted px-3 py-3">24h volume</th>
                   <th className="micro micro--muted px-3 py-3">Total tokenized</th>
                   <th className="micro micro--muted px-3 py-3">Watch</th>
+                  <th className="micro micro--muted px-3 py-3">Compare</th>
                 </tr>
               </thead>
               <tbody>
@@ -922,7 +1253,7 @@ export default function StockSplitApp() {
                           // area is wide enough without moving the text
                           // (the negative margin cancels the padding's
                           // shift against the cell's own px-3).
-                          className="min-h-11 rounded px-3 -mx-3 font-outlier font-medium text-ink hover:underline"
+                          className="min-h-11 min-w-11 rounded px-3 -mx-3 font-outlier font-medium text-ink hover:underline"
                         >
                           {a.symbol}
                         </button>
@@ -933,6 +1264,9 @@ export default function StockSplitApp() {
                       <td className="px-3 py-4 font-outlier">{hi ? <>{fmtUsd(hi.price)} <span className="block font-sans text-xs text-muted">{hi.issuer}</span></> : "—"}</td>
                       <td className="px-3 py-4 font-outlier font-medium text-ink">
                         {spread.toFixed(2)}%
+                      </td>
+                      <td className="px-3 py-4">
+                        <Change24h value={a.change24h} />
                       </td>
                       <td className="px-3 py-4 font-outlier">{fmtCompactUsd(totalVolume24h(a))}</td>
                       <td className="px-3 py-4 font-outlier">{fmtCompactUsd(totalTokenized(a))}</td>
@@ -946,11 +1280,22 @@ export default function StockSplitApp() {
                           <Star className={`size-5 ${watched ? "fill-accent text-accent" : "text-muted"}`} aria-hidden="true" />
                         </button>
                       </td>
+                      <td className="px-3 py-4">
+                        <button
+                          aria-label={compareIds.includes(a.id) ? `Remove ${a.symbol} from compare` : `Compare ${a.symbol}`}
+                          aria-pressed={compareIds.includes(a.id)}
+                          onClick={(e) => { e.stopPropagation(); toggleCompare(a.id); }}
+                          data-magnetic data-magnetic-strength="4" data-magnetic-press="0.94"
+                          className={`flex size-11 items-center justify-center rounded-[4px] hover:bg-paper-3 ${compareIds.includes(a.id) ? "text-ink" : "text-muted"}`}
+                        >
+                          <Scale className="size-5" aria-hidden="true" />
+                        </button>
+                      </td>
                     </tr>
                   );
                 })}
                 {filtered.length === 0 && !loading && (
-                  <tr><td colSpan={8} className="px-3 py-6 text-center text-muted">
+                  <tr><td colSpan={10} className="px-3 py-6 text-center text-muted">
                     {data && data.assets.length === 0
                       ? "No assets on the radar yet."
                       : "No assets match that search."}
@@ -1017,8 +1362,54 @@ export default function StockSplitApp() {
             CoinGecko Long Tail hackathon entry. Data by CoinGecko API.
             Not investment advice.
           </p>
+          <p className="mt-2">
+            <Link href="/issuers" className="underline hover:text-ink">Issuers</Link>
+          </p>
         </footer>
       </main>
+
+      {/* ⌘K quick search (cmdk Command.Dialog) — every asset, filter
+          as you type; Enter/click opens it, Esc closes. The text
+          search input above is untouched. */}
+      <Command.Dialog
+        open={cmdKOpen}
+        onOpenChange={setCmdKOpen}
+        label="Search assets"
+        overlayClassName="fixed inset-0 z-50 bg-black/60"
+        contentClassName="fixed left-1/2 top-[14vh] z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-card border border-rule-2 bg-paper-2 outline-none"
+      >
+        <Command.Input
+          placeholder="Search assets…"
+          className="h-12 w-full border-b border-rule bg-transparent px-4 text-base text-ink outline-none placeholder:text-muted"
+        />
+        <Command.List className="max-h-[50vh] overflow-y-auto p-2">
+          <Command.Empty className="px-4 py-6 text-center text-sm text-muted">
+            No assets match that search.
+          </Command.Empty>
+          {(data?.assets ?? []).map((a) => {
+            const price = a.quotes.length > 0 ? cheapest(a.quotes).price : null;
+            return (
+              <Command.Item
+                key={a.id}
+                value={`${a.symbol} ${a.name}`}
+                onSelect={() => {
+                  setCmdKOpen(false);
+                  openAsset(a);
+                }}
+                className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-[4px] px-4 py-2 text-sm text-ink aria-selected:bg-paper-3 data-[selected=true]:bg-paper-3"
+              >
+                <span>
+                  <strong className="font-outlier">{a.symbol}</strong>
+                  {` · ${a.name}`}
+                </span>
+                <span className="shrink-0 font-outlier text-muted">
+                  {price !== null ? fmtUsd(price) : "—"}
+                </span>
+              </Command.Item>
+            );
+          })}
+        </Command.List>
+      </Command.Dialog>
 
       {/* Break-ui data toggle (dev-only): renders only when the page
           loaded with a ?data= param. Fixed bottom-center, above the

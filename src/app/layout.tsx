@@ -3,6 +3,7 @@ import "./globals.css";
 import "./gradients.css";
 import { Toaster } from "sonner";
 import { Motion } from "@/components/motion";
+import { Ambient } from "@/components/ambient";
 
 // Fonts: the Apple system stack is primary (tokens.css) — on Apple
 // hardware -apple-system resolves to real SF Pro Display / SF Pro
@@ -62,6 +63,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="ss-thread" aria-hidden="true">
           <div className="ss-thread-fill" data-thread-fill />
         </div>
+        {/* Ambient background motion (2026-12-02, Maxwell's explicit
+            ask): one fixed layer behind everything, z-0 — below the
+            sticky header (z-20), the Vaul sheet (z-50), Sonner toasts
+            and the skip link. pointer-events-none, never intercepts
+            input; overflow-hidden so the oversized hairlines can
+            never cause horizontal overflow. */}
+        <Ambient />
         {children}
         {/* Sonner (kevindatas, ask-sonner skill): ONE Toaster, at the
             root, mounted once — never per-page, or every toast

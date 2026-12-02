@@ -125,6 +125,11 @@ function toAsset(row) {
       : typeof row.current_price === "number" && row.current_price > 0
         ? row.current_price
         : null;
+  // 24h change, live on every plan incl. Demo — the movers sort.
+  const change24h =
+    typeof tmd?.price_change_percentage_24h === "number"
+      ? tmd.price_change_percentage_24h
+      : undefined;
   let quotes;
   if (pricedTokens.length > 0) {
     quotes = pricedTokens.map((t) => ({
@@ -158,12 +163,55 @@ function toAsset(row) {
     type: typeOf(row),
     quotes,
     gapHistory: [], // filled below from /market_chart when the plan allows
+    change24h,
   };
 }
 
 const BASIC_PLAN_NOTE =
   "Tickers + chart need a Basic plan or above (the free Long Tail Analyst plan covers this). Showing the table spread instead.";
 const CHART_LIVE_NOTE = "14-day price move (%) from the CoinGecko market_chart endpoint.";
+
+// --- Issuers directory: /rwas/issuers/list + /rwas/issuers/{id} ---
+// Both endpoints work on the free Demo key (verified live 2 Dec 2026:
+// 34 issuers; detail carries market_cap, volume_24h and tokens[]).
+// The list gives id + name only; the detail adds market cap, 24h
+// volume and the tokens (id/symbol/name, capped at 12 stored — the
+// count is the full length). Only what the API returns, nothing
+// invented. A failed issuers fetch warns and skips issuers.json — it
+// never fails the price snapshot.
+const ISSUERS_OUT_PATH = path.join(ROOT, "public", "issuers.json");
+const MAX_STORED_TOKENS = 12;
+
+async function fetchIssuers() {
+  const list = await cgGet("/rwas/issuers/list");
+  if (!list.ok || !Array.isArray(list.data)) {
+    console.log(
+      `fetch-rwas: WARN: /rwas/issuers/list failed (HTTP ${list.status}) — skipping issuers.json`,
+    );
+    return null;
+  }
+  const issuers = [];
+  for (const row of list.data) {
+    if (!row.id || !row.name) continue;
+    await sleep(CALL_GAP_MS);
+    const detail = await cgGet(`/rwas/issuers/${encodeURIComponent(row.id)}`);
+    const d = detail.ok ? detail.data : null;
+    const tokens = Array.isArray(d?.tokens) ? d.tokens : [];
+    issuers.push({
+      id: row.id,
+      name: row.name,
+      marketCap: typeof d?.market_cap === "number" ? d.market_cap : 0,
+      volume24h: typeof d?.volume_24h === "number" ? d.volume_24h : 0,
+      tokenCount: tokens.length,
+      tokens: tokens.slice(0, MAX_STORED_TOKENS).map((t) => ({
+        id: t.id || "",
+        symbol: t.symbol || "",
+        name: t.name || "",
+      })),
+    });
+  }
+  return issuers;
+}
 
 async function main() {
   console.log("fetch-rwas: fetching /rwas/markets (vs_currency=usd) …");
@@ -226,6 +274,18 @@ async function main() {
     await sleep(CALL_GAP_MS);
     const tickers = await cgGet(`/rwas/${encodeURIComponent(assets[0].id)}/tickers`);
     tickersLive = tickers.ok && Array.isArray(tickers.data?.tickers);
+  }
+
+  // Issuers directory (best effort — never blocks the price snapshot).
+  const issuers = await fetchIssuers();
+  if (issuers) {
+    const issuersDoc = { source: "live", fetchedAt: new Date().toISOString(), issuers };
+    const tmpIssuers = `${ISSUERS_OUT_PATH}.tmp-${process.pid}`;
+    fs.writeFileSync(tmpIssuers, JSON.stringify(issuersDoc, null, 2) + "\n", "utf-8");
+    fs.renameSync(tmpIssuers, ISSUERS_OUT_PATH);
+    console.log(
+      `fetch-rwas: wrote ${path.relative(ROOT, ISSUERS_OUT_PATH)} (${issuers.length} issuers)`,
+    );
   }
 
   const fetchedAt = new Date().toISOString();

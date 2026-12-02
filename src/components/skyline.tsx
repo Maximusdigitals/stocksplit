@@ -19,8 +19,12 @@
 // off they are fully visible.
 export function Skyline({
   bars,
+  ariaLabel = "Spreads by asset, as cells",
 }: {
   bars: { symbol: string; spread: number }[];
+  /** Source-aware label: on live data the bars are |24h change|, not
+      spreads — the caller says which (page.tsx passes it). */
+  ariaLabel?: string;
 }) {
   if (bars.length === 0) return null;
   const max = Math.max(...bars.map((b) => b.spread));
@@ -29,7 +33,7 @@ export function Skyline({
       className="ss-skyline"
       data-skyline
       data-skyline-tilt
-      aria-label="Spreads by asset, as cells"
+      aria-label={ariaLabel}
     >
       {/* Spotlight (Mercury 2, 2026-12-02): the cobalt halo that
           follows the pointer (motion.tsx wireTilt, --spot-x/--spot-y).

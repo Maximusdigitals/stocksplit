@@ -369,6 +369,59 @@
     transform: translateX(34px);
   }
 }
+/* Ambient background layer (2026-12-02, Maxwell's explicit ask):
+ * site-wide background motion behind everything — the hero strands'
+ * cobalt cousin, three soft dots, and the grain, drifting. All
+ * transform/opacity except the grain shift, which is a
+ * background-position move of the dot pattern (paint-only, 60s —
+ * one repaint per frame at most, on a 4px dot grid). Restrained:
+ * hairlines at 6% opacity, dots breathing 0.04↔0.09, never a wash.
+ * No gradients here except the .ss-grain dot texture itself (dots,
+ * not a wash) — no linear/radial glow backgrounds, no purple-blue.
+ * ss-ambient-drift is the NO-JS fallback for [data-ambient-drift]:
+ * motion.tsx wireAmbient sets animation:none when GSAP takes over,
+ * so CSS and GSAP never fight over the same transform (same pattern
+ * as wireTape). The dots are CSS-only (GSAP never touches them);
+ * the grain is CSS-only too. Reduced motion disables all three
+ * (see the media query below); the dots then rest at their inline
+ * 0.05–0.07 opacity. */
+@keyframes ss-ambient-drift {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(40px);
+  }
+}
+.ss-ambient-drift {
+  animation: ss-ambient-drift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ss-ambient-breathe {
+  0%, 100% {
+    opacity: 0.04;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.09;
+    transform: translate3d(12px, -16px, 0) scale(1.06);
+  }
+}
+.ss-ambient-dot {
+  animation: ss-ambient-breathe 26s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes ss-ambient-grain {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 96px 48px;
+  }
+}
+.ss-ambient-grain {
+  animation: ss-ambient-grain 60s linear infinite;
+}
 /* Skyline cell wave + breathe (Mercury 3, 2026-12-02): continuous
  * ambient motion in the hero — the cells' brightness travels across
  * the columns in a 2.4s wave (was 3s, brightness only), and each cell
@@ -651,6 +704,16 @@
   .ss-summit-flag path {
     animation: none;
   }
+  /* Ambient background layer: all three animations stop under
+   * reduced motion — the hairlines hold still, the dots rest at
+   * their inline 0.05–0.07 opacity, the grain stops shifting.
+   * (motion.tsx also never starts the GSAP drift under reduced
+   * motion — the early return skips all wiring.) */
+  .ss-ambient-drift,
+  .ss-ambient-dot,
+  .ss-ambient-grain {
+    animation: none;
+  }
   /* Sonner toasts (kevindatas): appear without the slide-in. */
   [data-sonner-toast] {
     animation: none !important;
@@ -668,4 +731,20 @@
 }
 .ss-enter {
   animation: ss-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Vaul drawer fix (verify 2026-12-02): Vaul's own style.css paints a
+ * background-extension ::after on [data-vaul-drawer] (absolute,
+ * top:100%, height:200%, background:inherit) so the sheet's background
+ * extends when it is dragged down. Because the drawer is the scroll
+ * container (overflow-y-auto), that ::after scrolls with the sheet
+ * content and slides up over the lower content once the user scrolls
+ * — it painted over the GapChart (solid paper colour, so the chart
+ * read as an empty card) and swallowed every pointer event there, so
+ * the sheet scrub could never summon its cursor. z-index:-1 keeps the
+ * extension doing its job (it stays inside the drawer's stacking
+ * context, above the overlay) while painting it below all sheet
+ * content, so content is visible and hittable again. One line; the
+ * extension itself is untouched. */
+[data-vaul-drawer]::after {
+  z-index: -1;
 }
