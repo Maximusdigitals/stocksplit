@@ -110,7 +110,7 @@ function AssetDetail({
           {asset.symbol} <span className="text-muted">{`· ${asset.name}`}</span>
         </h2>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant={watch ? "default" : "outline"} size="lg" onClick={() => onToggleWatch(asset.id)} className={`min-h-11 rounded-pill ${watch ? "" : "border-rule-2 bg-transparent text-muted hover:bg-paper-2 hover:text-ink"}`}>
+          <Button variant={watch ? "default" : "outline"} size="lg" onClick={() => onToggleWatch(asset.id)} data-magnetic data-magnetic-strength="5" className={`min-h-11 rounded-pill ${watch ? "" : "border-rule-2 bg-transparent text-muted hover:bg-paper-2 hover:text-ink"}`}>
             {watch ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
             {watch ? "Watching" : "Watch this asset"}
           </Button>
@@ -163,7 +163,11 @@ function AssetDetail({
         </p>
       ) : (
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-0 shadow-none">
+        {/* Mercury 3: the issuer comparison and the gap chart are
+            spotlight surfaces — the cobalt halo follows the pointer
+            across each card. Glow is the last child, so it paints
+            above the card's bands. */}
+        <Card className="ss-spot border-0 shadow-none" data-spot>
           <CardHeader>
             <CardTitle className="font-display">Issuer comparison</CardTitle>
           </CardHeader>
@@ -219,9 +223,10 @@ function AssetDetail({
               {` per unit vs the most expensive issuer (${dearest(asset.quotes).issuer}).`}
             </p>
           </CardContent>
+          <span data-spot-glow aria-hidden="true" />
         </Card>
 
-        <Card className="border-0 shadow-none">
+        <Card className="ss-spot border-0 shadow-none" data-spot>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-display"><ChartLine className="size-5 shrink-0 text-muted" aria-hidden="true" /> Gap chart, 14 days</CardTitle>
             <CardDescription className="text-sm text-ink-2">
@@ -247,6 +252,7 @@ function AssetDetail({
               </p>
             )}
           </CardContent>
+          <span data-spot-glow aria-hidden="true" />
         </Card>
       </div>
       )}
@@ -580,6 +586,8 @@ export default function StockSplitApp() {
               size="lg"
               onClick={() => void load()}
               disabled={refreshing}
+              data-magnetic
+              data-magnetic-strength="5"
               className="min-h-12 rounded-pill border-rule-2 bg-paper-2 text-ink hover:bg-paper-3 hover:text-ink"
             >
               <RefreshCw className={`size-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" /> Refresh prices
@@ -611,29 +619,34 @@ export default function StockSplitApp() {
             widest gap is cobalt — the one signal in this view. */}
         {stats && (
           <section className="grid grid-cols-3 gap-px overflow-hidden rounded-card bg-rule" aria-label="Summary" data-stagger-group>
-            <div className="flex min-w-0 flex-col gap-1 bg-paper-2 p-4 sm:p-5" data-stagger-item>
-              <p className="micro micro--muted"><span className="sm:hidden">Assets</span><span className="hidden sm:inline">Assets tracked</span></p>
+            <div className="ss-spot flex min-w-0 flex-col gap-1 bg-paper-2 p-4 sm:p-5" data-stagger-item data-spot>
+              <p className="micro micro--muted" data-stagger-support><span className="sm:hidden">Assets</span><span className="hidden sm:inline">Assets tracked</span></p>
               <p className="mt-1 font-outlier text-xl font-medium leading-none sm:text-3xl"><span data-count={String(stats.count)} data-count-decimals="0">{stats.count}</span></p>
-              <p className="mt-1 text-xs leading-snug text-muted">{stats.typeLine}</p>
+              <p className="mt-1 text-xs leading-snug text-muted" data-stagger-support>{stats.typeLine}</p>
+              <span data-spot-glow aria-hidden="true" />
             </div>
-            <div className="flex min-w-0 flex-col gap-1 bg-paper-2 p-4 sm:p-5" data-stagger-item>
-              <p className="micro micro--muted"><span className="sm:hidden">Avg spread</span><span className="hidden sm:inline">Average spread</span></p>
+            <div className="ss-spot flex min-w-0 flex-col gap-1 bg-paper-2 p-4 sm:p-5" data-stagger-item data-spot>
+              <p className="micro micro--muted" data-stagger-support><span className="sm:hidden">Avg spread</span><span className="hidden sm:inline">Average spread</span></p>
               <p className="mt-1 font-outlier text-xl font-medium leading-none tracking-mono-tight sm:text-3xl"><span data-count={stats.avg.toFixed(2)} data-count-decimals="2">{stats.avg.toFixed(2)}</span><span className="ml-[0.06em]">%</span></p>
-              <p className="mt-1 text-xs leading-snug text-muted">{`median ${stats.median.toFixed(2)}% · range ${stats.range}`}</p>
+              <p className="mt-1 text-xs leading-snug text-muted" data-stagger-support>{`median ${stats.median.toFixed(2)}% · range ${stats.range}`}</p>
+              <span data-spot-glow aria-hidden="true" />
             </div>
-            <div className="flex min-w-0 flex-col gap-1 bg-paper-2 p-4 sm:p-5" data-stagger-item>
-              <p className="micro micro--signal"><span className="sm:hidden">Widest gap</span><span className="hidden sm:inline">Widest gap</span></p>
+            <div className="ss-spot flex min-w-0 flex-col gap-1 bg-paper-2 p-4 sm:p-5" data-stagger-item data-spot>
+              <p className="micro micro--signal" data-stagger-support><span className="sm:hidden">Widest gap</span><span className="hidden sm:inline">Widest gap</span></p>
               <p className="mt-1 font-outlier text-xl font-medium leading-none tracking-mono-tight text-accent sm:text-3xl"><span data-count={spreadPct(stats.biggest.quotes).toFixed(2)} data-count-decimals="2">{spreadPct(stats.biggest.quotes).toFixed(2)}</span><span className="ml-[0.06em]">%</span></p>
-              <p className="mt-1 text-xs leading-snug text-muted">{`${stats.biggest.symbol} · save ${stats.biggestSave}`}</p>
+              <p className="mt-1 text-xs leading-snug text-muted" data-stagger-support>{`${stats.biggest.symbol} · save ${stats.biggestSave}`}</p>
+              <span data-spot-glow aria-hidden="true" />
             </div>
           </section>
         )}
 
-        {/* Firing alerts — the one signal field on the page. */}
+        {/* Firing alerts — the one signal field on the page. Mercury 3:
+            the banner travels in from the right (data-travel) and the
+            bell rocks while an alert is firing (ss-bell-ring). */}
         {alerts.length > 0 && (
-          <section className="rounded-card bg-accent p-6 text-accent-ink sm:p-8" aria-label="Misprice alerts firing" data-reveal>
+          <section className="rounded-card bg-accent p-6 text-accent-ink sm:p-8" aria-label="Misprice alerts firing" data-travel="right">
             <p className="flex items-center gap-2 font-display text-lg font-medium">
-              <BellRing className="size-5" aria-hidden="true" /> {`${alerts.length} misprice alert${alerts.length > 1 ? "s" : ""} firing`}
+              <BellRing className="ss-bell-ring size-5" aria-hidden="true" /> {`${alerts.length} misprice alert${alerts.length > 1 ? "s" : ""} firing`}
             </p>
             <p className="mt-1 text-sm leading-relaxed opacity-80">Watched assets whose spread is at or above your threshold.</p>
             <div className="mt-4 flex flex-col gap-2">
@@ -657,7 +670,7 @@ export default function StockSplitApp() {
             Each watched asset shows its live spread against its
             threshold; tap one to open it. */}
         {data && (
-          <section className="rounded-card bg-paper-2 p-6 sm:p-8" aria-label="Your waiting room" data-reveal>
+          <section className="rounded-card bg-paper-2 p-6 sm:p-8" aria-label="Your waiting room" data-travel="left">
             <p className="micro micro--muted">Your waiting room</p>
             {watchlist.length === 0 ? (
               <p className="mt-4 text-sm leading-relaxed text-muted">
@@ -763,16 +776,18 @@ export default function StockSplitApp() {
                     openAsset(a);
                   }
                 }}
-                className={`ss-lift cursor-pointer rounded-card p-6 ${isSelected ? "bg-paper-3" : "bg-paper-2"}`}
+                className={`ss-lift ss-spot cursor-pointer rounded-card p-6 ${isSelected ? "bg-paper-3" : "bg-paper-2"}`}
+                data-spot
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-outlier text-lg font-medium leading-tight">{a.symbol}</p>
-                    <p className="mt-1 truncate text-sm text-muted">{`${a.name} · ${a.type}`}</p>
+                    <p className="mt-1 truncate text-sm text-muted" data-stagger-support>{`${a.name} · ${a.type}`}</p>
                   </div>
                   <button
                     aria-label={watched ? `Unwatch ${a.symbol}` : `Watch ${a.symbol}`}
                     onClick={(e) => { e.stopPropagation(); toggleWatch(a.id); }}
+                    data-magnetic data-magnetic-strength="4" data-magnetic-press="0.94"
                     className="ss-star flex size-11 shrink-0 items-center justify-center rounded-[4px] bg-paper-3 active:bg-paper-2"
                   >
                     <Star className={`size-5 ${watched ? "fill-accent text-accent" : "text-muted"}`} aria-hidden="true" />
@@ -804,6 +819,8 @@ export default function StockSplitApp() {
                     No issuers yet — this asset has no tokenized version on the radar.
                   </p>
                 )}
+                {/* Mercury 3: the card is a spotlight surface. */}
+                <span data-spot-glow aria-hidden="true" />
               </article>
             );
           })}
@@ -881,6 +898,7 @@ export default function StockSplitApp() {
                         <button
                           aria-label={watched ? `Unwatch ${a.symbol}` : `Watch ${a.symbol}`}
                           onClick={(e) => { e.stopPropagation(); toggleWatch(a.id); }}
+                          data-magnetic data-magnetic-strength="4" data-magnetic-press="0.94"
                           className="ss-star flex size-11 items-center justify-center rounded-[4px] hover:bg-paper-3"
                         >
                           <Star className={`size-5 ${watched ? "fill-accent text-accent" : "text-muted"}`} aria-hidden="true" />

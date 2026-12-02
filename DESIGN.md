@@ -149,6 +149,11 @@
   (the "StockSplit ·" prefix on every running head was cut), minimal copy
   (rule 11). Big display type, tight tracking, lots of air — that is what
   "clean" means here.
+- Mercury 3 (Leo @double_burger_2's "real big-tech DESIGN.md" card,
+  rule 12): body is **17px / tracking −0.37px** — `--text-md: 1rem` →
+  `1.0625rem` in tokens.css, `letter-spacing: -0.37px` on the body rule
+  in base.css. Was 16px / tracking normal. Display/headings keep
+  −0.02em; mono keeps its own tracking; `.micro` keeps 0.16em.
 
 ### 11. Minimal copy — effects and background first, no text unless asked
 - His standing rule from the content chat (2026-12-02), now applied to
@@ -163,6 +168,155 @@
   closers ("Make it yours.", "Watch an asset and you are in"). Keep:
   product labels, demo/live badges, the CoinGecko attribution, and the
   hackathon credit in the footers. Let the visuals carry the page.
+
+### 12. Apple's DESIGN.md card — take the discipline, not the light theme (Mercury 3)
+- Source: Leo @double_burger_2, "真实大厂的 DESIGN.md" (10 real big-tech
+  spec cards, awesome-design-md). The Apple card: SF Pro Display, body
+  17px tracking −0.37px, fog-white base #F5F5F7, ONE accent #0066CC,
+  999px fully-rounded radius, no colour gradients, no drop shadows,
+  pass-through blur nav.
+- Rule: take the **type/palette discipline** — body 17px/−0.37px (rule 10),
+  the one-accent discipline (already Mercury's rule, now with Apple's
+  exact justification: one accent, one job), no gradients, no shadows.
+  The other nine cards are reference for the same discipline: Linear's
+  1px hairline + micro-glow (the record panel's hairline, one card only),
+  Spotify's "accent is a verb" (cobalt = widest gap, never decoration),
+  Stripe's tabular figures (already on — tabular-nums/slashed-zero).
+- DECLINED, with reasons: fog-white light theme (fights Mercury's dark
+  onyx — the light band is a two-section flip, not the page); 999px pills
+  system-wide (would kill Mercury's 12px cards); Cursor's JetBrains Mono
+  (a third mono for no gain — SF Mono is primary per Apple's card, IBM
+  Plex Mono the fallback already loaded).
+- 999px pill EXPERIMENT: hero primary CTA only (`rounded-full`). Result:
+  no visible change — the 32px pill already exceeds the 24px needed for
+  full roundness at 48px height. Kept (harmless, one place), not rolled out.
+
+### 13. Motion engineering — frame-numbered timing, holds, springs (Mercury 3)
+- Source: beamnxw, "Motion Engineering with Opus 5.5" (X article, read
+  in full). A scroll-driven product, not a Remotion video — frame numbers
+  translate to scroll progress / ms (30fps: 1f = 33.3ms). Every effect
+  gets explicit start/end numbers (the timing table below), each editable
+  separately. No effect "fades in" — it starts at scroll progress X or
+  frame N and ends at Y.
+- READING HOLDS: a hold counts from the point where the words are
+  legible; an 8-frame hold at 30fps is only ~0.27s — read aloud and
+  extend any hold that ends before you finish. Measured: hero headline
+  stays legible (opacity ≥ 0.7) through scrollY ~350px and fully legible
+  from ~1.0s after load until the user scrolls; the text reveal's settled
+  hold is ~370px of scroll (was ~270px — the scrub end moved from top
+  40% to top 50% to buy it); the scrub readout holds 2.5s fully visible
+  + 0.3s fade (84f total) after the pointer leaves; count-ups hold
+  indefinitely once settled.
+- SPRING TUNING: card entrances are tuned one parameter at a time,
+  destination fixed. Stagger: back.out(1.7), ±26/32px locus, 0.6s (18f),
+  0.06s (2f) stagger — overshoot ~+2.6px past destination, measured
+  live. Supporting info trails the headline by 0.1s (3f): the label
+  rises a further 8px over 0.5s (15f), ending the moment the card
+  settles — measured gap 0.61 opacity at the card's half-lit crossing.
+- CURSOR PATHS: the cursor identifies the next action — keep attention
+  on the button until its response appears, then let the result own the
+  reading window. If a cursor crosses a headline during a card entrance,
+  delay one event or change the path. Applied: magnetic defers to
+  `[data-entering]` (a parked pointer over a tab during entrance leans
+  at most +2.6px — the entrance overshoot only, no magnetic addition);
+  the scrub readout holds 2.8s so the result owns the reading window;
+  the draw rider hides while the pointer scrubs (the pointer owns the
+  chart then).
+- MOTION BLUR: DECLINED everywhere, per candidate — hero line exit is
+  scroll-scrubbed (blur would flicker with scroll direction and smear
+  the headline during its hold); card stagger is ±26/32px over 0.6s
+  (too short; blur would smear card text during the label arrival and
+  the reading hold); the tape must stay legible (it is a ticker); the
+  count pop is 16px/0.9s (too small to need it). The bounded request is
+  "no blur" — the reading hold stays clear everywhere.
+- SOUND (§11 of the playbook): does not transfer — the site has no audio
+  track; press feedback is visual (magnetic scale + toast).
+- THREE-STILL REVIEW: render opening / product-result / closing frames
+  and inspect readability, cropping, overlap, closing-action space
+  before adding movement detail — for the hero, the app fold, and the
+  chart section (9 stills: `mercury3-still-{hero,app,chart}-{open,result,close}.png`).
+  What it caught: the light-band ivory ink (rule 14's sibling fix — the
+  h2 + six titles were invisible on #F0F1F4) and the scrub readout's
+  second line clipping 47px past the svg edge at the summit.
+
+### 14. Scrolltide single-loop engine + SELENE drawn path (Mercury 3)
+- Source: Scrolltide AI Studio skill (free, MIT; installed 2026-12-02,
+  Maxwell approved 12:34 WAT) — house style measured from 317 builds,
+  8 vanilla-JS scroll patterns, scrollshot checkpoint QA.
+- ONE rAF LOOP runs the page: GSAP's ticker drives Lenis (lerp 0.09 —
+  the measured value, was 0.1) and every ScrollTrigger. The trace
+  draw's catch-up lerp used to run on its own raw requestAnimationFrame
+  loop — a second loop beside the ticker — and now rides the ticker
+  (subscribed once, early-returns at rest). The thread under reduced
+  motion is the one exception (a plain scroll listener, no loop — the
+  loop does not exist there).
+- BEATS AS PROGRESS WINDOWS: every scroll effect is arithmetic on
+  ScrollTrigger progress (start/end as viewport percentages), never a
+  CSS transition on a scroll-written property. The two that fought the
+  loop are fixed: the star's transform transition is gone (GSAP's
+  magnetic quickTo owns it; `:active` stays as the no-JS fallback) and
+  the card hover-lift transition is suspended while `[data-entering]` is
+  set (GSAP owns the transform during the entrance; the 220ms hover
+  transition returns the moment the card lands). The route markers'
+  300ms opacity transition STAYS — it animates a discrete step (the
+  marker appears when the draw crosses its xfrac), not a continuous
+  value; that is the engine's "discrete changes" case, not a fight.
+- SELENE DRAWN PATH: the gap chart is the mountain and the TSLA 1.98%
+  flag is the summit. The trace draws with a RIDER (cobalt ring, paper
+  core) riding the draw head via `getPointAtLength` and a COUNTER
+  ("Day N · X.XX%") reading the interpolated value there — mid-draw
+  only (fades in over the first 5%, out over the last 5%; at full draw
+  the summit belongs to the flag). The ghost route is already there
+  (the two Stillwater echo contours + area wash). Step captions are
+  DECLINED (they would be new copy — the markers/flag are the discrete
+  steps, and the counter is a data readout, not copy). The rider hides
+  while the pointer scrubs, via a CSS `[data-scrubbing]` override — it
+  MUST be CSS, not JS: paint() only runs while the draw is catching up,
+  so it cannot react to a scrub that starts mid-draw at rest.
+- SCROLLSHOT CHECKPOINT QA: screenshots at 0/25/50/75/100% of the
+  scroll, desktop + phone (+ reduced-motion variants), and the key
+  check — did something change since the last checkpoint? Identical
+  neighbours mean a stage is stuck. There is no pinned stage on this
+  site, so the check is that the hero opacity, the trace offset and
+  the thread fill each take ≥ 2 distinct values across the stops and
+  every neighbour pair differs in ≥ 1 value. Run standalone with
+  `verify/scrollshot.mjs` (adapted copy of the skill's script — this VM
+  needs --no-sandbox + an explicit Chromium path; the upstream script
+  is unchanged otherwise) and asserted in check3.mjs. What it caught:
+  the light-band ink defect (below) and the readout clip.
+- LIGHT BAND INK (found by the scrollshot review, fixed Mercury 3):
+  `.ss-light` redefines `--color-ink` to dark, but inherited colors are
+  computed ABOVE the band — bare headings inside it rendered in the
+  dark-ground ivory (#ededf3) on #F0F1F4, invisible at 1.1:1 (the "The
+  same stock," headline + six row/step titles). Rule: every heading
+  inside `.ss-light` carries an explicit `text-ink` (which re-resolves
+  in the light scope to #14171a). Guarded by check3 ("light band: no
+  ivory text on the #F0F1F4 ground").
+- DECLINED from Scrolltide's house style (its system, not Mercury's):
+  999px pills and 28px cards system-wide, tinted-ink ground, the
+  library builds (none used — the work is from the patterns alone, so
+  no attribution line is owed in the delivery).
+
+#### Mercury 3 timing table (frame numbers, 30fps = 33.3ms/frame)
+| Effect | Start | End / duration | Notes |
+|---|---|---|---|
+| Hero lines entrance | delay 0.1s (3f) | 0.7s (21f), stagger 0.09s (3f); last line lands ~0.98s (29f) | — |
+| Hero fades | delay 0.45s (14f) | 0.6s (18f), stagger 0.08s (2f) | — |
+| Hero lines exit (scroll) | scrollY 0 | completes ~scrollY 1000px; scrub 0.4s (12f) catch-up | legible (op ≥ 0.7) to scrollY ~350px |
+| Skyline scrub | scroll | 0.86 scale / 2.5° / −10% at full scrub | — |
+| Count-up | on enter | 1.6s (48f), back.out(1.15) | pop: 0.9s (27f), scale 1.12 / y 16px, back.out(1.7) |
+| Stagger cards | on enter | 0.6s (18f), stagger 0.06s (2f); last of 3 lands 0.72s (22f) | back.out(1.7), overshoot +2.6px |
+| Stagger support (label) | +0.1s (3f) | 0.5s (15f), +8px; ends as the card settles (0.6s) | measured gap 0.61 at half-lit crossing |
+| Text reveal (scrub) | top 85% | top 50%; settled hold ~370px of scroll | was 40% / ~270px |
+| Trace draw (scrub) | top 85% | top 35%; ticker lerp 0.2/frame, snap < 0.0015 | rider visible mid-draw only |
+| Scrub readout hold | pointer leaves | 2.5s visible (75f) + 0.3s fade (9f) = 2.8s (84f) | — |
+| Tape | always | base 85px/s; boost ×6 (clamp 700/−260) | measured rest 85, boost 168–199 (fling-dependent) |
+| Strands | always | drift 18s (540f), ±34px; shimmer ±6px, 1.3s stagger | — |
+| Skyline cells | always | wave 2.4s (72f) + breathe (brightness 1→1.55) | delay 0.35s (11f) + 0.06s/col (2f) |
+| Flag pulse | always | 1.8s (54f), scale 1.18 | — |
+| Bell ring | on fire | 2s (60f), ±8° | — |
+| Magnetic | pointer | quickTo 0.4s (12f); press 0.12s down (4f) / 0.3s up (9f) | defers to [data-entering] |
+| Chart zoom (scrub) | top 92% | top 45%; scrub 0.5s (15f) catch-up | 0.88 scale / y 28 / −1° → 0 |
 
 ## Taste, stated as system rules (Mercury + the fold-ins)
 

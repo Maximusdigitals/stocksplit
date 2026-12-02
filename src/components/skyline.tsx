@@ -60,17 +60,20 @@ export function Skyline({
                     <div
                       key={i}
                       data-skyline-cell
-                      // Mercury 2 ambient wave: the brightness travels
-                      // across the columns (3s cycle, staggered per
-                      // column) so the field never sits still. It
-                      // animates filter, never opacity — the scroll
-                      // scrub owns cell opacity (motion.tsx) and the
-                      // two must not fight. Reduced motion disables
-                      // the wave (globals.css).
+                      // Mercury 3 ambient wave + breathe: the brightness
+                      // travels across the columns in a 2.4s wave and
+                      // each cell breathes (scaleY, globals.css), so
+                      // the field never sits still. It animates filter
+                      // + transform, never opacity — the scroll scrub
+                      // owns cell opacity (motion.tsx) and the two must
+                      // not fight. Delay per column (0.18s) and per
+                      // cell bottom-up (0.07s), so the breathe travels
+                      // up each column like the field filling. Reduced
+                      // motion disables the wave (globals.css).
                       className={`ss-cell-wave w-full flex-1 ${isTallest ? "bg-accent" : "bg-ink/25"} ${
                         i === 0 ? "rounded-t-[6px]" : i === cells - 1 ? "rounded-t-[2px]" : "rounded-[2px]"
                       }`}
-                      style={{ animationDelay: `${(colIdx * 0.22).toFixed(2)}s` }}
+                      style={{ animationDelay: `${(colIdx * 0.18 + (cells - 1 - i) * 0.07).toFixed(2)}s` }}
                     />
                   ))}
                 </div>

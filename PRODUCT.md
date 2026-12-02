@@ -51,7 +51,7 @@ The mechanism no neighbouring product truthfully copies: issuer-by-issuer price 
 4. Honest data: demo data is always labelled; live data is always credited to CoinGecko.
 5. One radar, two doors: the landing persuades, the app operates — same identity, same nav, no second site.
 
-## Design system — Mercury 2: Apple font + visible motion (2026-12-02, NOT pushed)
+## Design system — Mercury 3: more effects + motion (2026-12-02, NOT pushed)
 
 Mercury — alpine banking, from styles.refero.design (Refero style
 3172cd4d-118a-4a16-a259-6b634d32322e). Ground onyx #171721; cards one
@@ -78,7 +78,8 @@ sections (112px desktop). Tokens in `src/app/tokens.css` (dynamic
 saved copy in `~/workspace/hackathon-starter/colourways/mercury/`
 (kept in sync). What Mercury does NOT do: decorative gradients, loud
 accents everywhere, bold 700+ shouting, drop shadows on cards.
-Adaptations (documented in tokens.css): body stays 16px (Mercury's
+Adaptations (documented in tokens.css): body is 17px / tracking
+−0.37px (Mercury 3 — Leo's Apple card, DESIGN.md rule 12; Mercury's
 20px base is for marketing pages), card padding 24px phones / 32px
 desktop.
 
@@ -103,17 +104,46 @@ spotlight following the pointer, drag-to-scrub chart cursor with
 day + value, hover lift on cards/panels, press states); continuous
 ambient motion (skyline cell wave 3s, strands drift 32s ±22px, tape
 at 60px/s base with ×4 velocity boost, record figure counts in 1.4s).
-Per section: hero (strands drift 32s, skyline cells light bottom-up
-then wave, H1 lines travel + vanish, panel parallaxes + folds 7°,
-record figure counts up, gauge fills), tape (velocity-reactive —
-speeds up with a fling, reverses on a fast scroll-up; pause button),
-light band flip (dark→light as a scroll beat), moments tabs stagger
-in, chart draws progressively (strokeDashoffset driven from
-ScrollTrigger.onUpdate + rAF lerp — GSAP's scrubbed fromTo on that
-property snapped), detail chart draws on scroll (desktop) / on mount
-(phone sheet), cards stagger with locus x-convergence (±18px),
-toasts animate on fire. `prefers-reduced-motion` respected (motion
-off, content fully readable; the cell wave and flag pulse stop too).
+Mercury 3 motion (2026-12-02, Maxwell: "add more effects and
+motions" — pure density, same system, same copy, same features):
+ambient turned up (cell wave 2.4s + breathe to brightness 1.55,
+strands 18s ±34px + per-line shimmer, tape 85px/s base with ×6 boost
+to ~200px/s); pointer everywhere (cobalt spotlight on readings tiles,
+asset cards, moment panels and both detail Cards; magnetic press on
+CTAs, tabs and stars — lean up to 6px, press 0.94–0.97; the chart
+scrub now shows the full readout — day + value, vs Day 1, vs prev —
+with a 2.8s hold after the pointer leaves); scroll-linked
+transformation (parallax on strands −14 / grain +10, hero lines exit
+−95%, panel folds 10°/−48px, skyline scrubs to 0.86/2.5°/−10%, chart
+zooms 0.88/y28/−1°→0, sections travel ±26/32px instead of fading,
+count-up 1.6s with a back.out(1.15) overshoot + pop); the gap chart
+redraws as you scroll (Stillwater contours trail the trace with a
+0.12/0.25 delayed start, area wash fades in) and now carries
+Scrolltide's SELENE drawn path — a rider (cobalt ring) rides the draw
+head with a counter reading the value there ("Day 4 · 2.72%"), mid-draw
+only, hiding while the pointer scrubs. One rAF loop (GSAP's ticker
+drives Lenis at lerp 0.09 and every ScrollTrigger — the trace draw's
+catch-up lerp moved off its own raw rAF loop onto the ticker); no CSS
+transition on any scroll-written property (the star's and the entering
+card's transitions are scoped off while GSAP owns their transforms).
+Frame-numbered timing for every effect (DESIGN.md rule 13 + timing
+table); reading holds measured (hero legible to scrollY ~350px, text
+reveal settled hold ~370px, scrub readout 2.8s); motion blur declined
+everywhere (it would smear the reading holds). Per section: hero
+(strands drift 18s, skyline cells light bottom-up then wave, H1 lines
+travel + vanish, panel parallaxes + folds 10°, record figure counts
+up with pop, gauge fills), tape (velocity-reactive — speeds up with a
+fling, reverses on a fast scroll-up; pause button), light band flip
+(dark→light as a scroll beat), moments tabs stagger in, chart draws
+progressively (strokeDashoffset driven from ScrollTrigger.onUpdate +
+ticker lerp — GSAP's scrubbed fromTo on that property snapped),
+detail chart draws on scroll (desktop) / on mount (phone sheet),
+cards stagger with locus x-convergence (±26px) and a spring overshoot
+(+2.6px, back.out(1.7)) with the supporting line trailing 0.1s
+(measured gap 0.61), toasts animate on fire. `prefers-reduced-motion`
+respected (motion off, content fully readable; the cell wave and flag
+pulse stop too; the draw rider + counter never appear — wireTrace
+never runs there).
 Motion wiring in `src/components/motion.tsx`; the diagnoses that
 must not be re-broken are documented in the file: never an unguarded
 `ScrollTrigger.refresh()` inside the MutationObserver (feedback loop
@@ -158,6 +188,29 @@ Fold-ins (all in the build; declines with reasons in STOCKSPLIT.md):
   Code-overlay and cube-lattice declined (already embodied / fights
   Mercury); riso/dither photos declined (scenic photography, off-system
   colour — Mercury has no photography).
+- Leo @double_burger_2 (real big-tech DESIGN.md, Mercury 3): Apple's
+  card only — body 17px/−0.37px (rule 12), one-accent discipline with
+  Apple's justification, no gradients/shadows; Linear 1px hairline on
+  the record panel; Stripe tabular figures (already on). DECLINED:
+  fog-white light theme, 999px pills system-wide (one experiment on the
+  hero CTA — no visible change, 32px already exceeds the 24px needed),
+  JetBrains Mono (third mono, no gain).
+- beamnxw (Motion Engineering with Opus 5.5, Mercury 3): frame-numbered
+  timing for every effect (DESIGN.md rule 13 + timing table), reading
+  holds measured and extended (text reveal 40% → 50% end, hold
+  ~270px → ~370px; scrub readout 2.8s hold), spring-tuned stagger
+  (back.out(1.7), +2.6px overshoot, label trails 0.1s), cursor-path
+  guard (magnetic defers to [data-entering]), motion blur declined
+  everywhere (it would smear the reading holds), three-still review
+  (9 stills; caught the light-band ink + the readout clip).
+- Scrolltide AI Studio (Mercury 3): SELENE drawn path on the gap chart
+  (rider + counter, mid-draw only), single-scroll-loop engine
+  discipline (one rAF loop, Lenis lerp 0.09, beats as progress windows,
+  no CSS transition on scroll-written properties), scrollshot
+  checkpoint QA (0/25/50/75/100% desktop + phone + reduced-motion).
+  DECLINED: the house look (999px pills, 28px cards, tinted-ink
+  ground) — Scrolltide's system, not Mercury's; the library builds
+  (patterns only, no attribution owed).
 
 Break-ui (dev-only): `?data=worst|empty|one` swaps the dataset at the
 data boundary (fixtures in `src/lib/stocksplit.ts`); the toggle renders
@@ -187,9 +240,24 @@ cursor "Day 11 · 1.94%") and the Apple font stack with Inter /
 IBM Plex Mono as fallbacks. Scroll video is frames + ffmpeg
 (`verify/frames2.mjs` — Playwright's recordVideo writes nothing on
 this VM): `mercury2-motion-390-scroll.webm`, 48 frames, 9.6s,
-390×844 VP9. Screenshots + video in
-`~/workspace/hackathon-starter/redesign-2026-12-02/` (mercury2-*).
-**NOT pushed — parent shows Maxwell the screenshots + video first.**
+390×844 VP9. Mercury 3: `~/workspace/hackathon-starter/verify/check3.mjs`
+— **168/168 checks, exit 0, clean errors** (2026-12-02; run 11 read
+167/168 on a tape-boost timing flake — 167.99 vs the 2× bar, re-ran
+168/168 with boost 198.7), including the live measured Mercury 3
+motion (tape 85 rest / 168–199 boost, stagger overshoot +2.6px, label
+trail gap 0.61, rider "Day 5 · 2.84%" mid-draw, trace monotonic
+[1, 0.63, 0.4, 0.04], scrub readout fits the svg at the summit,
+scrollshot checkpoints alive at every depth on 390 + 1280, light-band
+contrast guard). Scroll video is frames + ffmpeg (`verify/frames3.mjs`):
+**`mercury3-motion-390-scroll.mp4`, 62 frames, 12.4s, 390×844,
+H.264 yuv420p faststart** (MP4 — WebM does not play on Maxwell's
+iPhone) + the 9 three-stills (`mercury3-still-{hero,app,chart}-{open,result,close}.png`)
++ scrollshot checkpoints (`scrollshot-landing/`, `scrollshot-app/`,
+report.json — the only flags are the VM's Google Fonts tunnel failure
+and the expected /api/rwas 404 in the static export). Screenshots +
+video in `~/workspace/hackathon-starter/redesign-2026-12-02/`
+(mercury3-*). **NOT pushed — parent shows Maxwell the screenshots +
+video first.**
 
 ## Accessibility & Inclusion
 

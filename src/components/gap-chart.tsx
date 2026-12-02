@@ -7,14 +7,17 @@
 // values marked. When a watch threshold is passed, a dashed signal line
 // marks it (dashed + labelled, never distinguished by hue alone).
 // A screen-reader table carries the same points.
-// Mercury 2 (2026-12-02): the chart is interactive — drag (or hover)
-// across it and a cursor follows the trace, showing the day and the
-// value at that point (data-chart-cursor). The chart also scales
-// slightly as it scrolls into view (data-chart-zoom, motion.tsx).
+// Mercury 3 (2026-12-02): the chart is interactive — drag (or hover)
+// across it and a cursor follows the trace, showing the day's FULL
+// readout (day + value, move vs Day 1, move vs the previous day) with
+// a pulsing dot (data-chart-cursor). The Stillwater contours redraw
+// with the scroll, trailing the trace (ss-contour-scroll), and the
+// area wash fades in with the draw (ss-area-wash). The chart also
+// scales slightly as it scrolls into view (data-chart-zoom, motion.tsx).
 // The cursor is direct manipulation, not autoplay, so it stays under
 // prefers-reduced-motion; touch-action pan-y lets vertical page
 // scrolls pass while horizontal drags scrub.
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 export function GapChart({
@@ -77,11 +80,41 @@ export function GapChart({
   // mouse; on touch, press-and-drag scrubs (pointer capture keeps
   // the drag on the chart while the finger moves).
   const [cursor, setCursor] = useState<number | null>(null);
+  // beamnxw §8 reading hold (2026-12-02): the scrub result owns
+  // the reading window after the action ends. When the pointer
+  // leaves, the last readout holds fully visible for 2.5s (75f
+  // @30fps — read aloud, "Day 11, 1.94 percent, plus 0.43 versus
+  // Day 1" takes ~2s), then fades 0.3s (9f) before clearing —
+  // 2.8s (84f) total. Re-entering or scrubbing again cancels the
+  // hold and the readout follows the pointer. Before this the
+  // readout vanished the instant the finger lifted: a zero-length
+  // reading hold on the result the user had just asked for.
+  const [cursorFading, setCursorFading] = useState(false);
+  const holdTimer = useRef<number | null>(null);
+  const fadeTimer = useRef<number | null>(null);
+  const clearHoldTimers = () => {
+    if (holdTimer.current !== null) { window.clearTimeout(holdTimer.current); holdTimer.current = null; }
+    if (fadeTimer.current !== null) { window.clearTimeout(fadeTimer.current); fadeTimer.current = null; }
+  };
+  useEffect(() => () => clearHoldTimers(), []);
   const onScrub = (e: React.PointerEvent<SVGSVGElement>) => {
+    clearHoldTimers();
+    setCursorFading(false);
     const rect = e.currentTarget.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * w;
     const i = Math.round(((px - padL) / plotW) * (points.length - 1));
     setCursor(Math.max(0, Math.min(points.length - 1, i)));
+  };
+  const onScrubLeave = () => {
+    if (cursor === null) return;
+    clearHoldTimers();
+    holdTimer.current = window.setTimeout(() => {
+      setCursorFading(true);
+      fadeTimer.current = window.setTimeout(() => {
+        setCursor(null);
+        setCursorFading(false);
+      }, 300);
+    }, 2500);
   };
   return (
     <div data-chart-zoom>
@@ -91,13 +124,18 @@ export function GapChart({
         role="img"
         aria-label={`${label}: ${first.toFixed(2)}% to ${last.toFixed(2)}% over 14 days. Drag across the chart to read a day.`}
         data-chart-scrub
+        // SELENE drawn path (scrolltide): the series for the draw
+        // rider's counter (motion.tsx wireTrace reads it), and a
+        // flag while the pointer scrubs so the rider hides.
+        data-draw-points={points.map((p) => p.toFixed(2)).join(",")}
+        data-scrubbing={cursor !== null ? "" : undefined}
         style={{ touchAction: "pan-y" }}
         onPointerMove={onScrub}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           onScrub(e);
         }}
-        onPointerLeave={() => setCursor(null)}
+        onPointerLeave={onScrubLeave}
       >
         <defs>
           <clipPath id={`ss-plot-${clipId}`}>
@@ -126,12 +164,17 @@ export function GapChart({
         {/* Stillwater terrain (ercankeskinx): two faint echo contours
             under the trace — the chart as a landscape, the route drawing
             over it. Clipped to the plot so the echoes never touch the
-            day labels. Static; the main trace is the moving part. */}
+            day labels. Mercury 3: the contours REDRAW with the scroll
+            (ss-contour-scroll, pathLength 1) — the mountain redraws
+            itself as you scroll, trailing the trace by 12% / 25% of
+            the route (motion.tsx wireTrace); the area wash fades in
+            with the draw (ss-area-wash). With no JS they render fully
+            drawn (dashoffset defaults to 0). */}
         <g clipPath={`url(#ss-plot-${clipId})`}>
-          <path d={line} transform="translate(0 8)" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" opacity="0.1" className="ss-contour" />
-          <path d={line} transform="translate(0 16)" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" opacity="0.05" className="ss-contour" />
+          <path d={line} transform="translate(0 8)" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" opacity="0.1" pathLength={1} strokeDasharray="1" className="ss-contour ss-contour-scroll" />
+          <path d={line} transform="translate(0 16)" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" opacity="0.05" pathLength={1} strokeDasharray="1" className="ss-contour ss-contour-scroll" />
         </g>
-        <path d={area} fill="var(--color-accent)" opacity={0.08} />
+        <path d={area} fill="var(--color-accent)" opacity={0.08} className="ss-area-wash" />
         <path
           d={line}
           fill="none"
@@ -194,11 +237,13 @@ export function GapChart({
             {t}
           </text>
         ))}
-        {/* Scrub cursor (Mercury 2): dashed guide + dot on the trace +
-            day/value label, following the pointer. Rendered last so it
-            sits above the trace, the contours and the flag. */}
+        {/* Scrub cursor (Mercury 3): dashed guide + pulsing dot on the
+            trace + the day's FULL readout, following the pointer. Two
+            lines: the day + value, then the move vs Day 1 and vs the
+            previous day — the readout, not just a label. Rendered last
+            so it sits above the trace, the contours and the flag. */}
         {cursor !== null && (
-          <g data-chart-cursor>
+          <g data-chart-cursor style={{ opacity: cursorFading ? 0 : 1, transition: "opacity 0.3s ease" }}>
             <line
               x1={x(cursor)}
               x2={x(cursor)}
@@ -215,20 +260,95 @@ export function GapChart({
               fill="var(--color-accent)"
               stroke="var(--color-paper)"
               strokeWidth="2"
+              className="ss-cursor-dot"
             />
+            {/* The readout x: centre on the cursor, but keep the LONG
+                second line inside the svg — it is ~180px wide, and a
+                centred second line clipped 47px past the svg's right
+                edge when scrubbing the summit (three-still review,
+                2026-12-02). Near an edge the text anchors to that
+                side instead of centring; the dashed guide still marks
+                the cursor's x. */}
             <text
-              x={Math.min(Math.max(x(cursor), 44), w - 44)}
-              y={Math.max(padT, y(points[cursor]) - 12)}
-              textAnchor="middle"
+              x={(() => {
+                const cx = x(cursor);
+                return cx > w - 105 ? w - 8 : cx < 105 ? 8 : Math.min(Math.max(cx, 44), w - 44);
+              })()}
+              y={Math.max(padT + 12, y(points[cursor]) - 24)}
+              textAnchor={(() => {
+                const cx = x(cursor);
+                return cx > w - 105 ? "end" : cx < 105 ? "start" : "middle";
+              })()}
               fontSize="10"
               fontWeight="500"
               fill="var(--color-ink)"
               fontFamily="var(--font-outlier)"
+              // Halo: the readout floats over the trace — a paper
+              // stroke behind the glyphs keeps it crisp where the
+              // white line passes underneath (three-still review).
+              stroke="var(--color-paper)"
+              strokeWidth="3"
+              paintOrder="stroke"
             >
               {`Day ${cursor + 1} · ${points[cursor].toFixed(2)}%`}
             </text>
+            <text
+              x={(() => {
+                const cx = x(cursor);
+                return cx > w - 105 ? w - 8 : cx < 105 ? 8 : Math.min(Math.max(cx, 44), w - 44);
+              })()}
+              y={Math.max(padT + 25, y(points[cursor]) - 11)}
+              textAnchor={(() => {
+                const cx = x(cursor);
+                return cx > w - 105 ? "end" : cx < 105 ? "start" : "middle";
+              })()}
+              fontSize="10"
+              fill="var(--color-muted)"
+              fontFamily="var(--font-outlier)"
+              stroke="var(--color-paper)"
+              strokeWidth="3"
+              paintOrder="stroke"
+            >
+              {(() => {
+                const d1 = points[cursor] - points[0];
+                const s1 = `${d1 >= 0 ? "+" : ""}${d1.toFixed(2)}% vs Day 1`;
+                if (cursor === 0) return s1;
+                const dp = points[cursor] - points[cursor - 1];
+                return `${s1} · ${dp >= 0 ? "+" : ""}${dp.toFixed(2)}% vs prev`;
+              })()}
+            </text>
           </g>
         )}
+        {/* SELENE rider + counter (scrolltide drawn pattern): a ring
+            rides the draw head and a counter reads the value there
+            (Day N · X.XX%) while the trace draws on scroll. Driven
+            by motion.tsx wireTrace — it sets the transform, the
+            counter text and both opacities from the draw progress.
+            Hidden by default (opacity 0): mount-drawn charts never
+            wire it, reduced motion never runs wireTrace, and at full
+            draw the summit belongs to the flag. The ring (paper core,
+            accent edge) is deliberately distinct from the scrub
+            cursor's solid accent dot — the two never show together.
+            aria-live off: the counter changes every frame. */}
+        <g data-draw-rider opacity={0}>
+          <circle r="11" fill="var(--color-accent)" opacity="0.25" />
+          <circle r="4.5" fill="var(--color-paper)" stroke="var(--color-accent)" strokeWidth="1.5" />
+        </g>
+        <text
+          data-draw-counter
+          opacity={0}
+          textAnchor="middle"
+          fontSize="10"
+          fontWeight="500"
+          fill="var(--color-ink)"
+          fontFamily="var(--font-outlier)"
+          aria-live="off"
+          // Halo, like the scrub readout: the counter floats over the
+          // trace while it rides the draw head.
+          stroke="var(--color-paper)"
+          strokeWidth="3"
+          paintOrder="stroke"
+        />
       </svg>
       <table className="sr-only">
         <caption>{`${label} over 14 days, in percent`}</caption>

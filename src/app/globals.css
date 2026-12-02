@@ -245,10 +245,12 @@
 }
 /* Watch star: one press response, 120ms, no overshoot. The scale is
  * 0.96 — the review-animations standard's press range is 0.95–0.98;
- * 0.88 (as shipped) reads as a squish, not a press. */
-.ss-star {
-  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+ * 0.88 (as shipped) reads as a squish, not a press.
+ * Scrolltide engine (2026-12-02): NO transition on the transform
+ * here — the star is [data-magnetic] and GSAP's quickTo owns its
+ * transform every frame; a CSS transition would lag every write
+ * by 120ms and double-smooth the lean. The :active scale stays as
+ * the no-JS fallback (GSAP's inline press scale wins with JS). */
 .ss-star:active {
   transform: scale(0.96);
 }
@@ -311,18 +313,34 @@
 }
 /* Strandly strands (ercankeskinx): hairline diagonal flow behind the
  * hero — the price flow as texture, not data (the numbers live on the
- * skyline bars). Mercury 2 (2026-12-02): the drift is now 32s at
- * ±22px — the old 60s / ±14px was barely perceptible, and Maxwell
- * could not see the motion. The SVG's lines overshoot its edges by
- * 10% so the drift never exposes a gap. */
+ * skyline bars). Mercury 3 (2026-12-02): the drift is now 18s at
+ * ±34px (was 32s / ±22px — still too calm on a phone scroll), and
+ * each line shimmers vertically on its own phase (ss-strand-line,
+ * staggered 1.3s) so the field reads as moving water, not a static
+ * hatch. The SVG's lines overshoot its edges by 10% so the drift
+ * never exposes a gap. */
 .ss-strands {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  animation: ss-strand-drift 32s ease-in-out infinite alternate;
+  animation: ss-strand-drift 18s ease-in-out infinite alternate;
   will-change: transform;
+}
+/* Mercury 3: per-line shimmer — each strand bobs ±6px on its own
+ * phase, on top of the whole-field drift. A child transform composes
+ * with the parent's, so the two never fight. */
+@keyframes ss-strand-line {
+  0%, 100% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+.ss-strand-line {
+  animation: ss-strand-line 18s ease-in-out infinite;
 }
 /* Halftone grain (DESIGN_LIBRARY.md, 2026-12-02): the library's
  * riso/dither textures are scenic photographs — they do not fit
@@ -345,57 +363,171 @@
 }
 @keyframes ss-strand-drift {
   from {
-    transform: translateX(-22px);
+    transform: translateX(-34px);
   }
   to {
-    transform: translateX(22px);
+    transform: translateX(34px);
   }
 }
-/* Skyline cell wave (Mercury 2, 2026-12-02): continuous ambient
- * motion in the hero — the cells' brightness travels across the
- * columns in a slow wave (3s, staggered per column), so the field
- * never sits still even when the user is not scrolling. It animates
- * filter, not opacity: the scroll scrub owns cell opacity (motion.tsx
- * sets it inline), and a filter animation cannot fight it. The wave
- * delay is set per column inline (style animationDelay in skyline.tsx).
- * Reduced motion disables it (see the media query below). */
+/* Skyline cell wave + breathe (Mercury 3, 2026-12-02): continuous
+ * ambient motion in the hero — the cells' brightness travels across
+ * the columns in a 2.4s wave (was 3s, brightness only), and each cell
+ * now also breathes (scaleY 1 → 0.94, origin bottom) so the field
+ * feels alive even when the user is not scrolling. One keyframe
+ * animates filter + transform together, never opacity: the scroll
+ * scrub owns cell opacity (motion.tsx) and the two must not fight.
+ * The wave delay is set per cell inline (skyline.tsx): per column
+ * 0.18s, per cell 0.07s bottom-up, so the breathe travels up each
+ * column like the field filling. Reduced motion disables it (see the
+ * media query below). */
 @keyframes ss-cell-wave {
   0%, 100% {
     filter: brightness(1);
+    transform: scaleY(1);
   }
   50% {
-    filter: brightness(1.5);
+    filter: brightness(1.55);
+    transform: scaleY(0.94);
   }
 }
 .ss-cell-wave {
-  animation: ss-cell-wave 3s ease-in-out infinite;
+  animation: ss-cell-wave 2.4s ease-in-out infinite;
+  transform-origin: bottom;
 }
-/* Summit flag pulse (Mercury 2): the pennant gently waves (scale
- * 1 → 1.12, 2.2s) — a living summit, not a static triangle. Only the
- * pennant path animates (transform), never the flag group's opacity,
- * which motion.tsx owns. transform-box: fill-box so the origin is
- * the pennant itself. */
+/* Summit flag pulse (Mercury 3): the pennant waves harder (scale
+ * 1 → 1.18, 1.8s — was 1.12 / 2.2s) — a living summit, not a static
+ * triangle. Only the pennant path animates (transform), never the
+ * flag group's opacity, which motion.tsx owns. transform-box:
+ * fill-box so the origin is the pennant itself. */
 @keyframes ss-flag-pulse {
   0%, 100% {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.12);
+    transform: scale(1.18);
   }
 }
 .ss-summit-flag path {
-  animation: ss-flag-pulse 2.2s ease-in-out infinite;
+  animation: ss-flag-pulse 1.8s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: left center;
+}
+/* Pointer spotlight (Mercury 3, 2026-12-02): any [data-spot] surface
+ * (asset cards, moment panels, readings tiles, the record panel)
+ * carries a soft cobalt halo that follows the pointer — the hero
+ * skyline's spotlight, generalised. The glow is a child
+ * [data-spot-glow] (pointer-events none, painted above the content
+ * by being positioned); motion.tsx sets --spot-x/--spot-y on it and
+ * toggles .ss-spot-active on the host. The host clips the glow to
+ * its own radius (overflow hidden). No colour is added to the
+ * surface itself — the glow is light, not paint. Touch pointers
+ * never trigger it (motion.tsx ignores pointerType touch): a glow
+ * flashing under a scrolling finger would read as a bug. */
+.ss-spot {
+  position: relative;
+  overflow: hidden;
+}
+[data-spot-glow] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    200px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(82 102 235 / 0.12),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ss-spot-active [data-spot-glow] {
+  opacity: 1;
+}
+/* Count-up pop (Mercury 3): a figure that counts up also pops — the
+ * span is inline-block so GSAP can scale/translate it (wireCount).
+ * The pop is transform only; the number itself is the content. */
+.ss-count-pop {
+  display: inline-block;
+  will-change: transform;
+}
+/* Terminal caret (Mercury 3): the JSON mockup in "What it runs on"
+ * ends on a blinking block caret — the response is live, the
+ * terminal is waiting. No text, no colour beyond the ink. */
+.ss-caret {
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--color-ink);
+  animation: ss-caret-blink 1.1s steps(1) infinite;
+}
+@keyframes ss-caret-blink {
+  0%, 55% {
+    opacity: 1;
+  }
+  56%, 100% {
+    opacity: 0;
+  }
+}
+/* Alert bell ring (Mercury 3): when an alert is firing, the bell
+ * rocks ±8° on a 2s loop — the firing state is alive, not just a
+ * coloured field. Rotation only, transform-origin top center. */
+@keyframes ss-bell-ring {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(8deg);
+  }
+  40% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+.ss-bell-ring {
+  animation: ss-bell-ring 2s ease-in-out infinite;
+  transform-origin: top center;
+}
+/* Scrub cursor pulse (Mercury 3): the dot on the trace breathes
+ * (scale 1 → 1.3, 1.2s) while a scrub is active — the readout's
+ * anchor is unmistakable. transform-box fill-box so the origin is
+ * the dot itself. The dot only exists while scrubbing (user-initiated),
+ * so it is not autoplay motion. */
+@keyframes ss-cursor-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+}
+.ss-cursor-dot {
+  animation: ss-cursor-pulse 1.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 /* Hover lift (Mercury 2, emil-design-eng): asset cards and moment
  * panels lift 2px on hover — a pressable thing should feel
  * pressable. Only on devices with a hover pointer (phones get the
  * :active press instead). GSAP's entrance tweens clear their
  * transforms on completion (clearProps in motion.tsx), so this CSS
- * transform is not overridden by a stale inline transform. */
+ * transform is not overridden by a stale inline transform.
+ * Scrolltide engine (2026-12-02): no transition on a property the
+ * scroll writes — while a card is entering, GSAP owns its transform
+ * every frame and the 220ms transition would lag + damp the spring
+ * overshoot. [data-entering] (motion.tsx, cleared in onComplete)
+ * kills the transition for exactly the entrance window; the hover
+ * lift returns the moment the card has landed. */
 .ss-lift {
   transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-entering] {
+  transition: none;
 }
 @media (hover: hover) {
   .ss-lift:hover {
@@ -404,6 +536,18 @@
 }
 .ss-lift:active {
   transform: scale(0.99);
+}
+/* SELENE rider + counter (scrolltide drawn pattern, Mercury 3):
+ * while the pointer scrubs the chart, the draw rider and its counter
+ * hide — the pointer owns the chart then. This MUST be CSS, not JS:
+ * wireTrace's paint() only runs while the draw is catching up, so it
+ * cannot react to a scrub that starts mid-draw at rest. No transition
+ * here — the rider's opacity is loop-written by paint(). When the
+ * scrub ends the attribute lifts and the rider's last painted opacity
+ * shows again immediately. */
+[data-scrubbing] [data-draw-rider],
+[data-scrubbing] [data-draw-counter] {
+  opacity: 0 !important;
 }
 /* Anvilry race bars (ercankeskinx): issuer comparison as a race. Each
  * issuer row carries a bar whose length is its price against the most
@@ -492,12 +636,18 @@
   .ss-strands {
     animation: none;
   }
-  /* Mercury 2 ambient motion: the cell wave and the flag pulse are
-   * continuous motion — they stop under reduced motion, like the
-   * strands. (The pointer tilt and drag scrub are user-initiated, not
-   * autoplay, so they are not disabled here; motion.tsx never wires
-   * the tilt under reduced motion at all.) */
+  /* Mercury 3 ambient motion: the cell wave/breathe, the strand
+   * shimmer, the caret, the bell and the cursor pulse are continuous
+   * motion — they stop under reduced motion, like the strands. (The
+   * pointer tilt, spotlight, magnetic press and drag scrub are
+   * user-initiated, not autoplay, so they are not disabled here;
+   * motion.tsx never wires the tilt, spotlight or magnetic under
+   * reduced motion at all.) */
   .ss-cell-wave,
+  .ss-strand-line,
+  .ss-caret,
+  .ss-bell-ring,
+  .ss-cursor-dot,
   .ss-summit-flag path {
     animation: none;
   }

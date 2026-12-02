@@ -1,10 +1,12 @@
 // Strands — Strandly (ercankeskinx): 320 hairline strands sweeping
 // diagonally, the price flow as texture. For StockSplit the strands are
 // the flow behind the hero: thin diagonal lines, ivory at 6% opacity,
-// drifting visibly (CSS, 32s, ±22px — Mercury 2 made the drift faster
-// and wider; the old 60s / ±14px could not be seen). They carry no
-// numbers — the numbers live on the skyline bars — so the hero never
-// shows the same spread twice.
+// drifting visibly (CSS, 18s, ±34px — Mercury 3 made the drift faster
+// and wider again; 32s / ±22px still read calm on a phone scroll).
+// Each line also shimmers vertically on its own phase
+// (ss-strand-line, staggered 1.3s). They carry no numbers — the
+// numbers live on the skyline bars — so the hero never shows the same
+// spread twice.
 // Percentage coordinates (no viewBox) so the field fits any hero size;
 // the lines overshoot the edges by 10% so the drift never exposes a
 // gap. Reduced motion holds them still (globals.css).
@@ -18,6 +20,8 @@ export function Strands() {
       {lines.map((l, i) => (
         <line
           key={i}
+          className="ss-strand-line"
+          style={{ animationDelay: `${(i * 1.3).toFixed(1)}s` }}
           x1="-10%"
           y1={`${l.y1}%`}
           x2="110%"

@@ -34,12 +34,15 @@
  * see src/components/motion.tsx (Lenis + GSAP ScrollTrigger).
  * Spacing is one 4px-base scale; the section rhythm is 72px on phones,
  * 112px on desktop, used by every section without exception.
- * Adaptations, documented not hidden: body stays 16px (Mercury's 20px
- * base is for marketing pages; a data-dense radar at 20px body would
- * drown the phone screen). Card padding is 24px on phones / 32px on
- * desktop (Mercury's 32px; 32px on a 390px screen wastes a sixth of
- * the width). Cheapest/dearest are stated in words and value lift, not
- * hue — ok is ivory, bad is muted + struck through. */
+ * Adaptations, documented not hidden: body is 17px (Apple's body size
+ * — doubleburger Apple card, Mercury 3, 2026-12-02; was 16px, and
+ * Mercury's own 20px base is for marketing pages — a data-dense radar
+ * at 20px body would drown the phone screen) with −0.37px tracking
+ * (Apple's body tracking; the body rule in base.css). Card padding is
+ * 24px on phones / 32px on desktop (Mercury's 32px; 32px on a 390px
+ * screen wastes a sixth of the width). Cheapest/dearest are stated in
+ * words and value lift, not hue — ok is ivory, bad is muted + struck
+ * through. */
 @theme {
   /* NOTE (2026-12-02): this was `@theme static` until the maybeflorent
    * fold-in. Static inlines literal values into utilities, which makes
@@ -50,7 +53,7 @@
    * what a future light/dark toggle would ride on too. */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
-  --text-md: 1rem;
+  --text-md: 1.0625rem; /* 17px: Apple's body size (doubleburger Apple card, Mercury 3) — was 1rem/16px; tracking −0.37px lives on the body rule in base.css */
   --text-lg: 1.125rem;
   --text-xl: 1.266rem;
   --text-2xl: 1.424rem;

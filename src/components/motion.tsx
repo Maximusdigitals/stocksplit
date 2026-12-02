@@ -52,14 +52,33 @@
 //   [data-highlight]  — Magic UI highlighter recipe (rough-notation):
 //                      a hand-drawn cobalt underline that draws itself
 //                      when the phrase scrolls into view.
+//   [data-spot]        — Mercury 3 pointer spotlight: a cobalt halo
+//                      ([data-spot-glow] child) follows the pointer
+//                      across asset cards, moment panels, readings
+//                      tiles and the record panel. Mouse/pen only —
+//                      touch never triggers it.
+//   [data-magnetic]    — Mercury 3 magnetic press: CTAs and star
+//                      buttons lean toward the pointer (up to
+//                      data-magnetic-strength px) and press to
+//                      data-magnetic-press scale. quickTo-smoothed.
+//   [data-travel]      — Mercury 3 section transitions that travel:
+//                      a block slides in from the side (data-travel
+//                      left/right, ±32px + 24px y) instead of just
+//                      fading up. One direction per section.
+//   [data-parallax]    — Mercury 3 extra parallax layers: the element
+//                      drifts yPercent ±speed/2 across its own viewport
+//                      transit (data-parallax-speed), so strands,
+//                      grain and content move at different rates.
 //   The Magic UI components themselves are NOT imported: they are
 //   built on the `motion` package, and this build has one animation
 //   engine (GSAP + Lenis), not two. The recipes are the value; the
 //   engine stays single. Declined, with reasons, in PRODUCT.md:
-//   number-ticker (the GSAP count-up already does it), marquee (the
-//   tape IS the marquee), light-rays / shine-border / border-beam
-//   (hero already at its motion budget; a gradient border is a
-//   decorative gradient), scroll-progress (the thread already owns
+//   number-ticker (the GSAP count-up already does it — Mercury 3
+//   gives it an overshoot + pop instead), marquee (the tape IS the
+//   marquee), light-rays / shine-border / border-beam (Mercury 3,
+//   declined AGAIN: a gradient border is a decorative gradient —
+//   DESIGN.md bans them; the record panel's signature is the pointer
+//   spotlight instead), scroll-progress (the thread already owns
 //   scroll progress), text-animate / hyper-text / word-rotate /
 //   typing-animation (the hero lines already have their entrance +
 //   vanish), animated-list (data-stagger covers it),
@@ -123,6 +142,18 @@ export function Motion() {
         .forEach((m) => {
           m.style.opacity = "1";
         });
+      // Mercury 3: the Stillwater contours and the area wash are part
+      // of the draw — under reduced motion they render fully drawn.
+      document
+        .querySelectorAll<SVGPathElement>(".ss-contour-scroll")
+        .forEach((p) => {
+          p.style.strokeDashoffset = "0";
+        });
+      document
+        .querySelectorAll<SVGPathElement>(".ss-area-wash")
+        .forEach((p) => {
+          p.style.opacity = "0.08";
+        });
       // The highlighter is a drawn underline, not motion — it still
       // draws, instantly (animationDuration 0), so the emphasis is
       // present without the animation. The story line stays plain
@@ -179,6 +210,18 @@ export function Motion() {
         .forEach((m) => {
           m.style.opacity = "1";
         });
+      // Mercury 3: contours + area wash render fully drawn when GSAP
+      // never runs, like the trace itself.
+      document
+        .querySelectorAll<SVGPathElement>(".ss-contour-scroll")
+        .forEach((p) => {
+          p.style.strokeDashoffset = "0";
+        });
+      document
+        .querySelectorAll<SVGPathElement>(".ss-area-wash")
+        .forEach((p) => {
+          p.style.opacity = "0.08";
+        });
     };
 
     void (async () => {
@@ -192,7 +235,12 @@ export function Motion() {
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
 
-        lenis = new Lenis({ lerp: 0.1, smoothWheel: true }) as LenisLike;
+        // Scrolltide single-loop engine (2026-12-02): Lenis at lerp
+        // 0.09 — the measured value from 317 Scrolltide builds (was
+        // 0.1). One rAF loop runs the page: GSAP's ticker drives
+        // Lenis (below) and every ScrollTrigger; nothing else spins
+        // its own loop while scrolling.
+        lenis = new Lenis({ lerp: 0.09, smoothWheel: true }) as LenisLike;
         lenis.on("scroll", ScrollTrigger.update);
         gsap.ticker.add((time) => {
           lenis?.raf(time * 1000);
@@ -250,16 +298,32 @@ export function Motion() {
           const prefix = el.dataset.countPrefix ?? "";
           const suffix = el.dataset.countSuffix ?? "";
           el.textContent = `${prefix}${(0).toFixed(decimals)}${suffix}`;
+          // Mercury 3: the figure is inline-block (ss-count-pop) so
+          // the count-up lands with a pop — scale 1.12 + 16px rise,
+          // back.out overshoot, 0.9s — and the number itself ticks
+          // with a back.out(1.15) overshoot (1.6s), the number-ticker
+          // recipe: the figure overshoots its value slightly and
+          // settles, like a mechanical counter. Final text is exactly
+          // the target; the overshoot is only ever in flight.
+          // (Probe 2026-12-02: the first pop, 1.06/10px/0.7s, burned
+          // through in ~150ms — a flicker, not a pop — so it was
+          // turned up to 1.12/16px/0.9s.)
+          el.classList.add("ss-count-pop");
           ScrollTrigger.create({
             trigger: el,
             start: "top 88%",
             once: true,
             onEnter: () => {
+              gsap.fromTo(
+                el,
+                { y: 16, scale: 1.12 },
+                { y: 0, scale: 1, duration: 0.9, ease: "back.out(1.7)" },
+              );
               const obj = { v: 0 };
               gsap.to(obj, {
                 v: target,
-                duration: 1.4,
-                ease: "power2.out",
+                duration: 1.6,
+                ease: "back.out(1.15)",
                 onUpdate: () => {
                   el.textContent = `${prefix}${obj.v.toFixed(decimals)}${suffix}`;
                 },
@@ -269,8 +333,17 @@ export function Motion() {
         };
 
         const wireReveal = (el: HTMLElement) => {
+          // Mercury 3: reveals travel harder — 48px up (was 32), so
+          // a section visibly arrives instead of fading in place.
+          // NOTE: NO scale on reveals (Mercury 3 fix, 2026-12-02):
+          // a 0.985 settle scale left every not-yet-entered 44px
+          // touch target inside the reveal at 43.3px — below the
+          // 44px rule — until the section first entered. The travel
+          // is the effect; the scale was a 1px tax on every button
+          // below the fold. Scale lives only where it cannot touch a
+          // touch target (chart zoom, count pop).
           gsap.from(el, {
-            y: 32,
+            y: 48,
             opacity: 0,
             duration: 0.7,
             ease: "power3.out",
@@ -282,6 +355,145 @@ export function Motion() {
           });
         };
 
+        // Mercury 3 section transitions that travel: a block slides in
+        // from the side (±32px x + 24px y) instead of just fading up.
+        // One direction per section (data-travel left/right); the
+        // light band's two sections travel from opposite sides, the
+        // runs-on grid and the gap board from opposite sides too —
+        // the page feels like it is being laid out as you scroll.
+        const wireTravel = (root: ParentNode = document) => {
+          root.querySelectorAll<HTMLElement>("[data-travel]:not([data-wired])").forEach((el) => {
+            el.dataset.wired = "1";
+            const dir = el.dataset.travel === "right" ? 1 : -1;
+            gsap.from(el, {
+              x: dir * 32,
+              y: 24,
+              opacity: 0,
+              duration: 0.8,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: { trigger: el, start: "top 88%", once: true },
+            });
+          });
+        };
+
+        // Mercury 3 extra parallax layers: the element drifts yPercent
+        // ±speed/2 across its own viewport transit (scrubbed), so
+        // strands, grain and content move at different rates — the
+        // hero has depth, not one flat scroll. Strands ride at -14
+        // (up 7% → down 7% is the sign convention: speed -14 means
+        // from +7 to -7), grain at +10 the other way.
+        const wireParallax = (root: ParentNode = document) => {
+          root.querySelectorAll<HTMLElement>("[data-parallax]:not([data-wired])").forEach((el) => {
+            el.dataset.wired = "1";
+            const speed = parseFloat(el.dataset.parallaxSpeed ?? "10");
+            gsap.fromTo(
+              el,
+              { yPercent: -speed / 2 },
+              {
+                yPercent: speed / 2,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.5,
+                },
+              },
+            );
+          });
+        };
+
+        // Mercury 3 pointer spotlight: the hero skyline's halo,
+        // generalised to any [data-spot] surface. The glow child
+        // carries --spot-x/--spot-y (globals.css paints the radial
+        // gradient from them); the host gets .ss-spot-active while
+        // the pointer is over it. Mouse/pen only: a glow flashing
+        // under a scrolling touch finger would read as a bug. Direct
+        // style writes, not tweens — the halo must track the hand
+        // with no lag; the 300ms CSS opacity transition is the only
+        // smoothing, on entry/exit.
+        const wireSpotlight = (root: ParentNode = document) => {
+          root.querySelectorAll<HTMLElement>("[data-spot]:not([data-wired])").forEach((el) => {
+            el.dataset.wired = "1";
+            const glow = el.querySelector<HTMLElement>("[data-spot-glow]");
+            if (!glow) return;
+            const onMove = (e: PointerEvent) => {
+              if (e.pointerType === "touch") return;
+              const rect = el.getBoundingClientRect();
+              const nx = (e.clientX - rect.left) / rect.width;
+              const ny = (e.clientY - rect.top) / rect.height;
+              glow.style.setProperty("--spot-x", `${(nx * 100).toFixed(1)}%`);
+              glow.style.setProperty("--spot-y", `${(ny * 100).toFixed(1)}%`);
+              el.classList.add("ss-spot-active");
+            };
+            const onLeave = () => {
+              el.classList.remove("ss-spot-active");
+            };
+            el.addEventListener("pointermove", onMove);
+            el.addEventListener("pointerleave", onLeave);
+            extraCleanups.push(() => {
+              el.removeEventListener("pointermove", onMove);
+              el.removeEventListener("pointerleave", onLeave);
+            });
+          });
+        };
+
+        // Mercury 3 magnetic press (emil-design-eng): CTAs and star
+        // buttons lean toward the pointer — up to `strength` px in
+        // each axis (quickTo, 0.4s, so it trails the hand) — and
+        // press to `press` scale on pointerdown, springing back on
+        // release/leave. Touch pointers skip the lean (a finger has
+        // no hover position) but keep the press: the press is the
+        // feedback a tap needs. quickTo x/y and the scale tween own
+        // different transform properties, so nothing fights.
+        const wireMagnetic = (root: ParentNode = document) => {
+          root.querySelectorAll<HTMLElement>("[data-magnetic]:not([data-wired])").forEach((el) => {
+            el.dataset.wired = "1";
+            const strength = parseFloat(el.dataset.magneticStrength ?? "6");
+            const press = parseFloat(el.dataset.magneticPress ?? "0.97");
+            const xTo = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3" });
+            const yTo = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3" });
+            const onMove = (e: PointerEvent) => {
+              if (e.pointerType === "touch") return;
+              // beamnxw §8: if the pointer crosses a card while its
+              // entrance is still running, delay the magnetic event —
+              // the entrance owns x/y until data-entering clears.
+              if (el.closest("[data-entering]")) return;
+              const rect = el.getBoundingClientRect();
+              const nx = (e.clientX - rect.left) / rect.width - 0.5;
+              const ny = (e.clientY - rect.top) / rect.height - 0.5;
+              xTo(nx * 2 * strength);
+              yTo(ny * 2 * strength);
+            };
+            const onDown = () => {
+              gsap.to(el, { scale: press, duration: 0.12, ease: "power2.out", overwrite: "auto" });
+            };
+            const onUp = () => {
+              gsap.to(el, { scale: 1, duration: 0.3, ease: "power2.out", overwrite: "auto" });
+            };
+            const onLeave = () => {
+              // Same guard: a leave mid-entrance must not yank x/y
+              // to 0 while the entrance tween still owns them.
+              if (!el.closest("[data-entering]")) {
+                xTo(0);
+                yTo(0);
+              }
+              onUp();
+            };
+            el.addEventListener("pointermove", onMove);
+            el.addEventListener("pointerdown", onDown);
+            el.addEventListener("pointerup", onUp);
+            el.addEventListener("pointerleave", onLeave);
+            extraCleanups.push(() => {
+              el.removeEventListener("pointermove", onMove);
+              el.removeEventListener("pointerdown", onDown);
+              el.removeEventListener("pointerup", onUp);
+              el.removeEventListener("pointerleave", onLeave);
+            });
+          });
+        };
+
         // The trace draws from ScrollTrigger progress, driven by plain
         // JS — NOT by a GSAP fromTo on strokeDashoffset. Verified
         // 2026-12-02: a scrubbed fromTo on this property snaps (the
@@ -289,8 +501,10 @@ export function Motion() {
         // scrub tweens interpolate fine, but the rendered
         // stroke-dashoffset jumped 1→0 at ~50% progress — a GSAP
         // quirk with this property on SVG). onUpdate gives us the
-        // proven-smooth progress; a small rAF lerp keeps the buttery
-        // scrub catch-up feel.
+        // proven-smooth progress; a small lerp on GSAP's ticker keeps
+        // the buttery scrub catch-up feel — the ticker is the page's
+        // one rAF loop (Scrolltide engine discipline, 2026-12-02:
+        // the catch-up used to run on its own raw rAF loop).
         const wireTrace = (path: SVGPathElement) => {
           const panel = path.closest("svg") ?? path;
           const svg = path.closest("svg");
@@ -304,6 +518,73 @@ export function Motion() {
           // frame and must not query the DOM per frame.
           const markers = [...(svg?.querySelectorAll<SVGElement>("[data-route-marker]") ?? [])];
           const flag = svg?.querySelector<SVGElement>("[data-summit-flag]");
+          // Mercury 3 Stillwater redraw: the echo contours redraw with
+          // the scroll too, trailing the trace — the mountain redraws
+          // itself as you climb it — and the area wash fades in with
+          // the draw. The contours are static paths with pathLength 1
+          // (gap-chart.tsx), so their offset is the same 1→0 geometry
+          // as the trace. The lag is a DELAYED START, not a permanent
+          // offset: contour i draws over the trace interval [lag, 1],
+          // so offset = current / (1 - lag) — at full draw (current
+          // 0) the contours are fully drawn too. (The first version
+          // used current + lag, which stranded the contours at 0.12 /
+          // 0.25 when the trace finished — the rAF loop stops when
+          // current hits its target, so nothing ever closed the gap.)
+          const contours = [...(svg?.querySelectorAll<SVGPathElement>(".ss-contour-scroll") ?? [])];
+          const area = svg?.querySelector<SVGPathElement>(".ss-area-wash");
+          // SELENE rider + counter (scrolltide drawn pattern,
+          // 2026-12-02): a ring rides the draw head and a counter
+          // reads the value there (Day N · X.XX%), so the draw is
+          // legible, not just a line appearing. The series comes from
+          // the svg's data-draw-points (gap-chart.tsx writes it); the
+          // rider position is the path's own geometry —
+          // getPointAtLength(total * drawn) — the real length, not
+          // the pathLength=1 dash units. The rider shows only
+          // mid-draw: before the draw there is no head, and at full
+          // draw the summit belongs to the flag. While the pointer
+          // scrubs, the rider hides — the pointer owns the chart then
+          // (data-scrubbing on the svg). The counter is a data
+          // readout, not copy; aria-live off, it changes every frame.
+          const rider = svg?.querySelector<SVGGElement>("[data-draw-rider]");
+          const counter = svg?.querySelector<SVGTextElement>("[data-draw-counter]");
+          const series = (svg?.dataset.drawPoints ?? "").split(",").map(Number).filter((n) => Number.isFinite(n));
+          const totalLen = path.getTotalLength();
+          const vbW = svg?.viewBox.baseVal.width || 360;
+          const paint = () => {
+            path.style.strokeDashoffset = current.toFixed(3);
+            syncRoute(1 - current);
+            contours.forEach((c, i) => {
+              const lag = 0.12 + i * 0.13;
+              c.style.strokeDashoffset = Math.max(0, Math.min(1, current / (1 - lag))).toFixed(3);
+            });
+            if (area) area.style.opacity = ((1 - current) * 0.08).toFixed(3);
+            if (rider && counter && series.length > 1) {
+              const drawn = 1 - current;
+              // Fade in over the first 5% of the draw, out over the
+              // last 5% — the rider is a mid-draw instrument. While
+              // the pointer scrubs, the rider hides via CSS
+              // ([data-scrubbing] in globals.css), NOT here: paint()
+              // only runs while the draw is catching up, so it cannot
+              // react to a scrub that starts mid-draw at rest — and a
+              // stale inline 0 here would strand the rider hidden
+              // after the scrub ends.
+              const vis = Math.max(0, Math.min(1, Math.min(drawn / 0.05, (1 - drawn) / 0.05)));
+              const pt = path.getPointAtLength(totalLen * drawn);
+              rider.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+              rider.style.opacity = vis.toFixed(2);
+              const dayF = drawn * (series.length - 1);
+              const i = Math.min(series.length - 2, Math.floor(dayF));
+              const frac = dayF - i;
+              const val = series[i] + (series[i + 1] - series[i]) * frac;
+              counter.textContent = `Day ${Math.round(dayF) + 1} · ${val.toFixed(2)}%`;
+              // Clamped to 48 (not 44): the counter is ~88px wide, so
+              // a 44 clamp lets its tail slip 1px past the svg edge
+              // at the far right — the same clip the scrub readout had.
+              counter.setAttribute("x", String(Math.min(Math.max(pt.x, 48), vbW - 48)));
+              counter.setAttribute("y", String(Math.max(12, pt.y - 24)));
+              counter.style.opacity = vis.toFixed(2);
+            }
+          };
           const syncRoute = (drawn: number) => {
             markers.forEach((m) => {
               const frac = parseFloat(m.dataset.xfrac ?? "0");
@@ -316,28 +597,33 @@ export function Motion() {
           };
           let target = 1;
           let current = 1;
-          let raf = 0;
-          const render = () => {
+          // One loop: the catch-up lerp rides GSAP's ticker (the same
+          // rAF loop that drives Lenis and the tape), not its own raw
+          // requestAnimationFrame loop. The tick is subscribed once
+          // and early-returns at rest — one comparison per frame per
+          // chart, nothing spinning while the draw sits still. The
+          // ScrollTrigger only ever moves `target`; the tick chases
+          // it at 0.2/frame, which is the buttery catch-up.
+          const tick = () => {
+            if (current === target) return;
             current += (target - current) * 0.2;
             if (Math.abs(target - current) < 0.0015) current = target;
-            path.style.strokeDashoffset = current.toFixed(3);
-            syncRoute(1 - current);
-            raf = current === target ? 0 : requestAnimationFrame(render);
+            paint();
           };
+          gsap.ticker.add(tick);
+          extraCleanups.push(() => gsap.ticker.remove(tick));
           const st = ScrollTrigger.create({
             trigger: panel,
             start: "top 85%",
             end: "top 35%",
             onUpdate: (self) => {
               target = 1 - self.progress;
-              if (!raf) raf = requestAnimationFrame(render);
             },
           });
           // The page can load already scrolled past the start — honour it.
           target = 1 - st.progress;
           current = target;
-          path.style.strokeDashoffset = current.toFixed(3);
-          syncRoute(1 - current);
+          paint();
         };
 
         // Tetherline thread + mazewright path (ercankeskinx): one dotted
@@ -364,16 +650,16 @@ export function Motion() {
 
         // Magic UI scroll-based-velocity recipe, in GSAP. The tape is
         // a CSS marquee in the HTML, so it still loops with JS off;
-        // the JS driver takes over when motion is on. Base 60px/s
-        // (Mercury 2, 2026-12-02: was 30px/s — too slow to read as
-        // motion; Maxwell could not see it), speeding up with scroll
+        // the JS driver takes over when motion is on. Base 85px/s
+        // (Mercury 3, 2026-12-02: was 60px/s — the tape is the page's
+        // pulse and it still read as a crawl), speeding up with scroll
         // velocity — the "text moves as you scroll" effect, literally
-        // — and reversing on a fast scroll-up. The boost is clamped
-        // so a fling never turns it into a blur. x wraps at one copy's
-        // width; the track holds exactly two copies (page.tsx). The
-        // ticker's own time param drives dt (it pauses when the tab is
-        // hidden, and dt is clamped so the resume jump never teleports
-        // the tape).
+        // — and reversing on a fast scroll-up. The boost is ×6 (was
+        // ×4), clamped to 700px/s so a fling never turns it into a
+        // blur. x wraps at one copy's width; the track holds exactly
+        // two copies (page.tsx). The ticker's own time param drives dt
+        // (it pauses when the tab is hidden, and dt is clamped so the
+        // resume jump never teleports the tape).
         const wireTape = () => {
           const track = document.querySelector<HTMLElement>(".ss-tape-track:not([data-wired])");
           if (!track) return;
@@ -401,7 +687,7 @@ export function Motion() {
             // Keep `last` current so resuming never teleports the tape.
             if (track.closest(".ss-tape")?.classList.contains("ss-tape-paused")) return;
             const v = lenis?.velocity ?? 0;
-            const speed = Math.min(500, Math.max(-200, 60 + v * 4));
+            const speed = Math.min(700, Math.max(-260, 85 + v * 6));
             x -= speed * dt;
             if (half > 0) {
               x %= half;
@@ -448,11 +734,16 @@ export function Motion() {
             });
             if (words.length === 0) return;
             gsap.set(words, { opacity: 0.14 });
+            // beamnxw §8 reading hold (2026-12-02): the scrub ends at
+            // top 50% (was 40%), so the settled text holds for ~355px
+            // of scroll before the element leaves the viewport top
+            // (measured 270px at 40% — too short to read aloud). The
+            // words reveal left-to-right across the 85%→50% range.
             gsap.to(words, {
               opacity: 1,
-              stagger: 0.18,
+              stagger: 0.14,
               ease: "none",
-              scrollTrigger: { trigger: el, start: "top 85%", end: "top 40%", scrub: true },
+              scrollTrigger: { trigger: el, start: "top 85%", end: "top 50%", scrub: true },
             });
           });
         };
@@ -503,22 +794,65 @@ export function Motion() {
           if (items.length === 0) return;
           // Locus swarm (ercankeskinx): cards converge on their places
           // from alternating sides — the flock settling into the grid.
-          // Mercury 2 (2026-12-02): ±18px / 24px, 0.6s — the old
-          // ±14px / 16px read as a plain fade; the convergence is now
-          // visible. Transforms never change scrollWidth, so nothing
-          // overflows; a card briefly overlaps its neighbour mid-flight
-          // and settles into place — that is the swarm.
+          // Mercury 3 (2026-12-02): ±26px / 32px, 0.6s — the old
+          // ±18px / 24px still read as a plain fade once the page got
+          // busier; the convergence is now unmistakable. Transforms
+          // never change scrollWidth, so nothing overflows; a card
+          // briefly overlaps its neighbour mid-flight and settles
+          // into place — that is the swarm.
+          // beamnxw spring (2026-12-02): the landing is a spring now,
+          // not a deceleration — back.out(1.7), one parameter changed
+          // (the ease), destination fixed (x 0, y 0, opacity 1).
+          // Timing, 30fps: duration 0.6s = 18f, stagger 0.06s = 2f
+          // between cards; a 3-card group lands its last card at
+          // 0.72s = 22f. Overshoot ~2px past the destination, then
+          // settle — measured live, not assumed.
+          // The group also flies a data-entering flag while the
+          // entrance runs: magnetic (wireMagnetic) defers to it —
+          // beamnxw §8, delay one event instead of letting the
+          // pointer fight the entrance. The flag clears in
+          // onComplete, when the last card has landed.
+          items.forEach((item) => {
+            item.dataset.entering = "1";
+          });
           gsap.from(items, {
-            x: (i: number) => (i % 2 === 0 ? -18 : 18),
-            y: 24,
+            x: (i: number) => (i % 2 === 0 ? -26 : 26),
+            y: 32,
             opacity: 0,
             duration: 0.6,
-            ease: "power3.out",
+            ease: "back.out(1.7)",
             stagger: 0.06,
             // Mercury 2: clear the transform when the entrance ends,
             // so the CSS hover lift (.ss-lift) can work afterwards.
             clearProps: "transform",
             scrollTrigger: { trigger: group, start: "top 88%", once: true },
+            onComplete: () => {
+              items.forEach((item) => {
+                delete item.dataset.entering;
+              });
+            },
+          });
+          // beamnxw §7: the main object lands first, the supporting
+          // label 0.1s (3f) later. [data-stagger-support] children —
+          // the step's line, a tile's label + sublabel, a card's
+          // name line — rise a further 8px over 0.5s (15f), ending
+          // the moment the card itself settles (0.1 + 0.5 = 0.6s).
+          // They inherit the card's own travel, so the label's total
+          // path is 40px: it visibly trails the figure instead of
+          // riding along. Items without a support marker (moment
+          // tabs) just take the whole-card tween above.
+          items.forEach((item, i) => {
+            const supports = item.querySelectorAll<HTMLElement>("[data-stagger-support]");
+            if (supports.length === 0) return;
+            gsap.from(supports, {
+              y: 8,
+              opacity: 0,
+              duration: 0.5,
+              ease: "power2.out",
+              delay: i * 0.06 + 0.1,
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: group, start: "top 88%", once: true },
+            });
           });
         };
 
@@ -593,11 +927,12 @@ export function Motion() {
           });
         };
 
-        // Scroll-linked chart zoom (Mercury 2, 2026-12-02): the gap
-        // chart grows from 0.92 as it scrolls into view, alongside
-        // the trace drawing itself (wireTrace) — the chart visibly
-        // transforms with the scroll instead of sitting static while
-        // its line draws. Scale + y only; the trace, contours, flag
+        // Scroll-linked chart zoom (Mercury 3, 2026-12-02): the gap
+        // chart grows from 0.88 as it scrolls into view (was 0.92),
+        // rising 28px and un-tilting from -1°, alongside the trace
+        // drawing itself (wireTrace) — the chart visibly transforms
+        // with the scroll instead of sitting static while its line
+        // draws. Scale + y + rotation only; the trace, contours, flag
         // and scrub cursor inside are untouched.
         const wireChartZoom = () => {
           const charts = gsap.utils.toArray<HTMLElement>("[data-chart-zoom]:not([data-wired])");
@@ -606,10 +941,11 @@ export function Motion() {
             chart.dataset.wired = "1";
             gsap.fromTo(
               chart,
-              { scale: 0.92, y: 20 },
+              { scale: 0.88, y: 28, rotation: -1 },
               {
                 scale: 1,
                 y: 0,
+                rotation: 0,
                 ease: "none",
                 scrollTrigger: {
                   trigger: chart,
@@ -638,8 +974,8 @@ export function Motion() {
             delay: 0.1,
           });
           // The lines travel up and vanish as the hero scrolls away.
-          // Mercury 2 (2026-12-02): -85% of their own height (was
-          // -70%), stagger 0.06, scrub 0.4 — the exit tracks the
+          // Mercury 3 (2026-12-02): -95% of their own height (was
+          // -85%), stagger 0.06, scrub 0.4 — the exit tracks the
           // finger and is unmistakable. fromTo with immediateRender
           // false: the entrance above owns the values until the scroll
           // tween first renders.
@@ -647,7 +983,7 @@ export function Motion() {
             lines,
             { yPercent: 0, opacity: 1 },
             {
-              yPercent: -85,
+              yPercent: -95,
               opacity: 0,
               ease: "none",
               stagger: 0.06,
@@ -693,17 +1029,16 @@ export function Motion() {
           if (panel) {
             // Madeline scroll-fold (maybeflorent): the panel parallaxes
             // AND folds as the hero scrolls away — the top edge
-            // receding 7°, like a page turning. Mercury 2 (2026-12-02):
-            // 7° / -36px (was 4° / -24px, "subtle on purpose" — too
-            // subtle; Maxwell could not see it). The chart inside
-            // stays legible while it is on screen; the fold only
-            // finishes as the hero leaves.
+            // receding 10°, like a page turning. Mercury 3 (2026-12-02):
+            // 10° / -48px (was 7° / -36px). The chart inside stays
+            // legible while it is on screen; the fold only finishes
+            // as the hero leaves.
             gsap.fromTo(
               panel,
               { y: 24, rotationX: 0 },
               {
-                y: -36,
-                rotationX: 7,
+                y: -48,
+                rotationX: 10,
                 transformPerspective: 1000,
                 ease: "none",
                 scrollTrigger: {
@@ -717,20 +1052,21 @@ export function Motion() {
           }
           const skyline = document.querySelector<HTMLElement>("[data-skyline]");
           if (skyline) {
-            // Scroll-linked skyline transform (Mercury 2): as the hero
+            // Scroll-linked skyline transform (Mercury 3): as the hero
             // scrolls away the skyline itself shrinks, tilts and
             // recedes — the big graphic visibly transforms with the
-            // scroll, not just the title above it. Scale / rotate /
-            // yPercent only: the cell opacities belong to wireSkyline's
+            // scroll, not just the title above it. Scale 0.86 / 2.5° /
+            // -10% (was 0.90 / 1.5° / -6%). Scale / rotate / yPercent
+            // only: the cell opacities belong to wireSkyline's
             // entrance and the tilt (wireTilt) owns rotationX/Y — all
             // different transform properties, so nothing fights.
             gsap.fromTo(
               skyline,
               { scale: 1, rotate: 0, yPercent: 0 },
               {
-                scale: 0.9,
-                rotate: 1.5,
-                yPercent: -6,
+                scale: 0.86,
+                rotate: 2.5,
+                yPercent: -10,
                 ease: "none",
                 scrollTrigger: {
                   trigger: "[data-hero]",
@@ -809,6 +1145,22 @@ export function Motion() {
             wireHighlighter(root);
             wired += 1;
           }
+          if (root.querySelector?.("[data-travel]:not([data-wired])")) {
+            wireTravel(root);
+            wired += 1;
+          }
+          if (root.querySelector?.("[data-parallax]:not([data-wired])")) {
+            wireParallax(root);
+            wired += 1;
+          }
+          if (root.querySelector?.("[data-spot]:not([data-wired])")) {
+            wireSpotlight(root);
+            wired += 1;
+          }
+          if (root.querySelector?.("[data-magnetic]:not([data-wired])")) {
+            wireMagnetic(root);
+            wired += 1;
+          }
           return wired;
         };
 
@@ -818,6 +1170,10 @@ export function Motion() {
         wireTape();
         wireTextReveal();
         wireHighlighter();
+        wireTravel();
+        wireParallax();
+        wireSpotlight();
+        wireMagnetic();
         // Trigger positions go stale when webfonts arrive (layout
         // shifts as Inter replaces the fallback): re-measure once the
         // fonts are ready and once the window finishes loading.

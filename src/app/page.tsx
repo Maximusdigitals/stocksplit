@@ -88,6 +88,7 @@ export default function Home() {
             </Link>
             <Link
               href="/stocksplit"
+              data-magnetic
               className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-accent px-4 text-sm font-medium text-accent-ink hover:brightness-110"
             >
               Open the radar <ArrowRight className="size-4" aria-hidden="true" />
@@ -106,8 +107,15 @@ export default function Home() {
             the proof — a lifted card, no signal edge — and it
             parallaxes and folds gently against the headline. */}
         <section data-hero className="relative">
-          <Strands />
-          <div className="ss-grain" aria-hidden="true" />
+          {/* Mercury 3 parallax layers: the strands ride their own
+              layer (speed -14, wrapper oversized 8% so the drift
+              never exposes an edge) and the grain rides the other
+              way (speed +10) — hero, strands and grain move at
+              different rates as you scroll. */}
+          <div data-parallax data-parallax-speed="-14" className="absolute -inset-y-[8%] inset-x-0 overflow-hidden" aria-hidden="true">
+            <Strands />
+          </div>
+          <div className="ss-grain" data-parallax data-parallax-speed="10" aria-hidden="true" />
           <div className="container ss-enter relative flex flex-col gap-10 pb-16 pt-14 sm:pt-20">
             <div className="flex flex-col gap-6">
               <h1 className="max-w-[20ch]">
@@ -125,11 +133,12 @@ export default function Home() {
               <div className="flex flex-wrap items-center gap-6" data-hero-fade>
                 <Link
                   href="/stocksplit"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-accent px-6 text-base font-medium text-accent-ink hover:brightness-110"
+                  data-magnetic
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-base font-medium text-accent-ink hover:brightness-110"
                 >
                   Open the radar <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
-                <Link href="#see-it-work" className="inline-flex min-h-12 items-center text-base font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:text-accent">
+                <Link href="#see-it-work" data-magnetic data-magnetic-strength="4" className="inline-flex min-h-12 items-center text-base font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:text-accent">
                   See it work
                 </Link>
               </div>
@@ -146,7 +155,11 @@ export default function Home() {
                 paper-2 on paper, 12px radius, 32px padding on desktop.
                 The gap figure counts up as it enters, and it is the
                 cobalt in this view (accent use 2 of 3). */}
-            <div className="overflow-hidden rounded-card bg-paper-2" data-hero-panel>
+            {/* Mercury 3 + Linear (doubleburger, 2026-12-02): the
+                record panel carries a 1px hairline (border-rule) —
+                Linear's hairline on Mercury's graphite card. One
+                card only; the system's cards stay borderless lift. */}
+            <div className="ss-spot overflow-hidden rounded-card border border-rule bg-paper-2" data-hero-panel data-spot>
               <div className="p-6 sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="micro micro--signal">Widest gap right now</p>
@@ -210,6 +223,10 @@ export default function Home() {
                   <GapChart points={biggest.asset.gapHistory} label="Spread" drawOnScroll />
                 </div>
               </div>
+              {/* Mercury 3: the record panel is a spotlight surface —
+                  the cobalt halo follows the pointer across the widest
+                  gap. Last child, so it paints above the bands. */}
+              <span data-spot-glow aria-hidden="true" />
             </div>
           </div>
         </section>
@@ -270,12 +287,12 @@ export default function Home() {
               three ways the same share costs you more — each row ending
               in the saving, not the problem (Numeris). */}
           <section id="why-you-overpay">
-            <div className="container ss-section flex flex-col gap-8">
+            <div className="container ss-section flex flex-col gap-8" data-travel="left">
               <div className="flex flex-col gap-4" data-reveal>
                 <p className="running-head micro micro--muted">
                   <span>Why you overpay</span>
                 </p>
-                <h2 className="max-w-[16ch] text-display" data-text-reveal>
+                <h2 className="max-w-[16ch] text-display text-ink" data-text-reveal>
                   The same stock, <span className="text-muted">two prices.</span>
                 </h2>
                 <p className="lead relative max-w-[52ch] text-ink-2">
@@ -286,19 +303,19 @@ export default function Home() {
               </div>
               <ul className="divide-y divide-rule" data-reveal>
                 <li className="flex flex-col gap-1 py-5 first:pt-0">
-                  <p className="font-display text-lg font-medium">Same stock, different issuer price</p>
+                  <p className="font-display text-lg font-medium text-ink">Same stock, different issuer price</p>
                   <p className="mt-1 font-outlier text-sm font-medium text-accent">
                     {`You overpay ${fmtUsd(tsla.hi.price - tsla.lo.price)} per unit.`}
                   </p>
                 </li>
                 <li className="flex flex-col gap-1 py-5">
-                  <p className="font-display text-lg font-medium">Hidden fees</p>
+                  <p className="font-display text-lg font-medium text-ink">Hidden fees</p>
                   <p className="mt-1 font-outlier text-sm font-medium text-accent">
                     Compare the price you would actually pay, issuer by issuer.
                   </p>
                 </li>
                 <li className="flex flex-col gap-1 py-5 last:pb-0">
-                  <p className="font-display text-lg font-medium">Stale quotes</p>
+                  <p className="font-display text-lg font-medium text-ink">Stale quotes</p>
                   <p className="mt-1 font-outlier text-sm font-medium text-accent">
                     Checked just now, every time you open the radar.
                   </p>
@@ -313,12 +330,12 @@ export default function Home() {
               nodes on a dotted line, lighting up tile by tile as you
               scroll (Solstice). */}
           <section id="how-it-works">
-            <div className="container ss-section flex flex-col gap-8">
+            <div className="container ss-section flex flex-col gap-8" data-travel="right">
               <div className="flex flex-col gap-4" data-reveal>
                 <p className="running-head micro micro--muted">
                   <span>How the radar works</span>
                 </p>
-                <h2>How the radar works</h2>
+                <h2 className="text-ink">How the radar works</h2>
               </div>
               <ol className="relative flex flex-col gap-8 pl-12" data-stagger-group>
                 <span aria-hidden="true" className="absolute bottom-2 left-[15px] top-2 border-l-2 border-dotted border-rule-2" />
@@ -331,8 +348,8 @@ export default function Home() {
                     <span className="absolute -left-12 top-0 flex size-8 items-center justify-center rounded-[4px] border border-rule bg-paper-2 font-outlier text-xs font-medium text-ink">
                       {s.n}
                     </span>
-                    <p className="font-display text-lg font-medium">{s.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-ink-2">{s.line}</p>
+                    <p className="font-display text-lg font-medium text-ink">{s.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-2" data-stagger-support>{s.line}</p>
                   </li>
                 ))}
               </ol>
@@ -357,7 +374,7 @@ export default function Home() {
                 One API, five RWA endpoints.
               </p>
             </div>
-            <div className="grid gap-px overflow-hidden rounded-card bg-rule sm:grid-cols-2" data-reveal>
+            <div className="grid gap-px overflow-hidden rounded-card bg-rule sm:grid-cols-2" data-travel="left">
               <div className="bg-paper-2 p-6 sm:p-8">
                 <p className="micro micro--muted">Runs on</p>
                 <ul className="mt-4 flex flex-col gap-3">
@@ -390,7 +407,7 @@ export default function Home() {
             {/* Pretty (maybeflorent): feature sections as live product
                 UI, not icon cards — the endpoint's actual response shape,
                 with the real demo values for TSLA. Show, then tell. */}
-            <div className="overflow-hidden rounded-card bg-paper-2" data-reveal>
+            <div className="overflow-hidden rounded-card bg-paper-2" data-travel="right">
               <p className="micro micro--muted border-b border-rule px-4 py-3 sm:px-6">GET /rwas/markets?asset=TSLA — what comes back</p>
               <pre className="overflow-x-auto px-4 py-4 font-outlier text-[13px] leading-relaxed text-ink-2 sm:px-6">
 {`{
@@ -399,6 +416,9 @@ export default function Home() {
   "dearest": { "issuer": "${tsla.hi.issuer}", "price": ${tsla.hi.price} },
   "spread": "${tsla.spread.toFixed(2)}%"
 }`}
+                {/* Mercury 3: a blinking block caret — the response is
+                    live, the terminal is waiting. No text. */}
+                <span className="ss-caret" aria-hidden="true" />
               </pre>
             </div>
           </div>
@@ -425,6 +445,8 @@ export default function Home() {
                   aria-selected={moment === m}
                   onClick={() => setMoment(m)}
                   data-stagger-item
+                  data-magnetic
+                  data-magnetic-strength="3"
                   className={`inline-flex h-11 shrink-0 items-center border-y border-l px-5 text-sm font-medium last:border-r ${
                     moment === m
                       ? "border-rule-2 bg-paper-2 text-ink shadow-[inset_0_-2px_0_var(--color-accent)]"
@@ -442,7 +464,7 @@ export default function Home() {
             </div>
 
             {moment === "Radar" && (
-              <div className="ss-lift overflow-hidden rounded-card bg-paper-2" data-reveal>
+              <div className="ss-lift ss-spot overflow-hidden rounded-card bg-paper-2" data-reveal data-spot>
                 <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 py-3 sm:px-6">
                   <p className="flex items-center gap-2 text-sm font-medium text-ink">
                     <Table2 className="size-4 text-muted" aria-hidden="true" /> Tokenized assets by issuer
@@ -467,11 +489,12 @@ export default function Home() {
                     </li>
                   ))}
                 </ul>
+                <span data-spot-glow aria-hidden="true" />
               </div>
             )}
 
             {moment === "Issuers" && (
-              <div className="ss-lift overflow-hidden rounded-card bg-paper-2" data-reveal>
+              <div className="ss-lift ss-spot overflow-hidden rounded-card bg-paper-2" data-reveal data-spot>
                 <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 py-3 sm:px-6">
                   <p className="text-sm font-medium text-ink">{`AAPL: every issuer's version, side by side`}</p>
                   <p className="hidden font-outlier text-xs text-muted sm:block">3 issuers</p>
@@ -509,11 +532,12 @@ export default function Home() {
                   <span className="font-outlier font-medium text-ink">{fmtUsd(savePerUnit)}</span>
                   {` per unit vs ${aapl.hi.issuer}.`}
                 </p>
+                <span data-spot-glow aria-hidden="true" />
               </div>
             )}
 
             {moment === "Trace" && (
-              <div className="ss-lift rounded-card bg-paper-2 p-6 sm:p-8" data-reveal>
+              <div className="ss-lift ss-spot rounded-card bg-paper-2 p-6 sm:p-8" data-reveal data-spot>
                 <p className="flex items-center gap-2 text-sm font-medium text-ink">
                   <ChartLine className="size-4 text-muted" aria-hidden="true" /> {`${tsla.asset.symbol} spread, 14 days`}
                 </p>
@@ -523,13 +547,14 @@ export default function Home() {
                 <p className="mt-3 text-sm leading-relaxed text-muted">
                   The dashed line is the 2% alert threshold.
                 </p>
+                <span data-spot-glow aria-hidden="true" />
               </div>
             )}
 
             {moment === "Alerts" && (
-              <div className="ss-lift rounded-card bg-paper-2 p-6 sm:p-8" data-reveal>
+              <div className="ss-lift ss-spot rounded-card bg-paper-2 p-6 sm:p-8" data-reveal data-spot>
                 <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                  <Bell className="size-4 text-muted" aria-hidden="true" /> Watch {tsla.asset.symbol}
+                  <Bell className="ss-bell-ring size-4 text-muted" aria-hidden="true" /> Watch {tsla.asset.symbol}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-2">
                   {`Alert me when the spread hits `}
@@ -561,6 +586,7 @@ export default function Home() {
                     {`${tsla.asset.symbol} misprice alert firing: spread ${tsla.spread.toFixed(2)}% is at or above your ${alertThreshold}% threshold.`}
                   </p>
                 )}
+                <span data-spot-glow aria-hidden="true" />
               </div>
             )}
           </div>
@@ -578,7 +604,7 @@ export default function Home() {
                 The same share, bought two ways.
               </p>
             </div>
-            <div className="rounded-card bg-paper-2 p-6 sm:p-8" data-reveal>
+            <div className="rounded-card bg-paper-2 p-6 sm:p-8" data-travel="left">
               <p className="micro micro--muted">AAPL, one unit</p>
               <p className="mt-5 font-outlier text-sm text-muted">
                 <span className="line-through decoration-bad">{fmtUsd(aapl.hi.price)}</span>
@@ -604,7 +630,7 @@ export default function Home() {
         {/* Close — the action beside one last screen. */}
         <section>
           <div className="container ss-section flex flex-col gap-8">
-            <div className="grid gap-px overflow-hidden rounded-card bg-rule lg:grid-cols-2" data-reveal>
+            <div className="grid gap-px overflow-hidden rounded-card bg-rule lg:grid-cols-2" data-travel="right">
               <div className="flex flex-col justify-between gap-8 bg-paper-2 p-6 sm:p-8">
                 <div className="flex flex-col gap-4">
                   <p className="running-head micro micro--muted">
@@ -618,6 +644,7 @@ export default function Home() {
                 <div>
                   <Link
                     href="/stocksplit"
+                    data-magnetic
                     className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-pill bg-accent px-6 text-base font-medium text-accent-ink hover:brightness-110 sm:w-auto"
                   >
                     Open the radar <ArrowRight className="size-4" aria-hidden="true" />
